@@ -1,3 +1,14 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+# MCP client configs (may contain credentials)
+.mcp.json
+mcp.json
+.cursor/mcp.json
+.vscode/mcp.json
+.vs/mcp.json
+.junie/
+.gemini/
+.codex/
+.kilocode/
+opencode.json
