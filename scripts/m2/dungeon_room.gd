@@ -42,6 +42,9 @@ func _place_player() -> void:
 	_player.is_blocked = is_wall
 	_player.cell_to_world = cell_to_world
 	_player.place(start, cell_to_world(start), GridPlayer.Facing.NORTH)
+	var hud: DungeonHud = DungeonHud.new()
+	add_child(hud)
+	hud.bind(_player)
 
 
 func _build_room() -> void:
