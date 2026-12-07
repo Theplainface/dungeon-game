@@ -19,6 +19,12 @@ Running log of project decisions. Newest at the bottom of each section.
 - D-008: The M2 test room is a 5x5 grid. The roughly 8x8 corridor/room size is revisited when we map the actual floors for each mode.
 - D-009: The dungeon map is data, not scene nodes. A text layout in scripts/m2/dungeon_layout.gd is turned into floor, ceiling and walls at runtime by dungeon_room.gd.
 - D-010: Added input actions turn_left (Q) and turn_right (E). Movement is one cell per step with a tween, and input is ignored while a move is playing. Gamepad bindings come later.
+- D-011: The M2 HUD (scripts/m2/dungeon_hud.gd) is built in code, not as a scene, for now. It can become a scene when it grows.
+
+## Later ideas
+
+- Camera shake and a sound effect when the player bumps into a wall. Needs a bumped signal on GridPlayer, since a blocked step is currently silent.
+- A map check that every row of a DungeonLayout has the same length, so a hand-edited map cannot cause an index error.
 
 ## Open decisions (from Master Prompt section 10)
 

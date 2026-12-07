@@ -15,3 +15,9 @@ Plain-language terms, added the first time they appear.
 - **Commit**: a saved snapshot in Git. Push uploads commits to GitHub.
 - **.gitignore**: a list of files and folders Git must not track.
 - **Untracked file**: a file Git sees but has not been told to save.
+- **Cell**: one square of the dungeon grid. The player always stands on exactly one cell.
+- **Facing**: which of the four directions (north, east, south, west) the player looks toward.
+- **Tween**: a short animation that moves a value smoothly from A to B over a set time, such as sliding the player one cell.
+- **Callable**: a reference to a function that can be stored in a variable and called later. The room hands the player its wall check this way.
+- **Data-driven map**: the dungeon is described by text rows in a script, and the game builds the walls from it, instead of placing every wall by hand.
+- **HUD**: text or icons drawn on top of the game, such as the cell and facing readout.
