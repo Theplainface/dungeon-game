@@ -5,23 +5,23 @@
 [ext_resource type="Script" uid="uid://dufjr33xvprw5" path="res://scripts/data/trigger_data.gd" id="3_ftids"]
 [ext_resource type="Script" uid="uid://cckf1qpegcuda" path="res://scripts/data/content_data.gd" id="4_8lxr8"]
 
-[sub_resource type="Resource" id="Resource_pm4mb"]
+[sub_resource type="Resource" id="Resource_weart"]
 script = ExtResource("2_gm37p")
 kind = &"raise_cap"
-stat_id = &"crit"
+stat_id = &"crit_rate"
 amount = 0.15
 
-[sub_resource type="Resource" id="Resource_21epr"]
+[sub_resource type="Resource" id="Resource_gm37p"]
 script = ExtResource("3_ftids")
 kind = &"always"
 
-[sub_resource type="Resource" id="Resource_5yqqs"]
+[sub_resource type="Resource" id="Resource_ftids"]
 script = ExtResource("1_weart")
-trigger = SubResource("Resource_21epr")
-effect = SubResource("Resource_pm4mb")
+trigger = SubResource("Resource_gm37p")
+effect = SubResource("Resource_weart")
 
 [resource]
 script = ExtResource("4_8lxr8")
 id = &"rune_test"
 display_name = "Placeholder Rune"
-abilities = Array[ExtResource("1_weart")]([SubResource("Resource_5yqqs")])
+abilities = Array[ExtResource("1_weart")]([SubResource("Resource_ftids")])

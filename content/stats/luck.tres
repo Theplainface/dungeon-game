@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatDefinition" format=3 uid="uid://dm3j5630hu83e"]
+
+[ext_resource type="Script" uid="uid://dsd5vc2jvuto1" path="res://scripts/data/stat_definition.gd" id="1_attsa"]
+
+[resource]
+script = ExtResource("1_attsa")
+id = &"luck"
+display_name = "Luck"
+base_cap = 20.0

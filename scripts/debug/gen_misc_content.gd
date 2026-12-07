@@ -54,7 +54,7 @@ func _run() -> void:
 		_ability(&"on_turn_start", &"draw", &"", 1.0, &"was_healed_last_turn", 1),
 	]))
 	paths.append(_save("runes", &"rune_test", "Placeholder Rune", [
-		_ability(&"always", &"raise_cap", &"crit", 0.15),
+		_ability(&"always", &"raise_cap", &"crit_rate", 0.15),
 	]))
 
 	for path: String in paths:

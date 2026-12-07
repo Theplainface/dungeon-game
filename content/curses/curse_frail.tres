@@ -5,23 +5,23 @@
 [ext_resource type="Script" uid="uid://dufjr33xvprw5" path="res://scripts/data/trigger_data.gd" id="3_re6q6"]
 [ext_resource type="Script" uid="uid://cckf1qpegcuda" path="res://scripts/data/content_data.gd" id="4_bqon4"]
 
-[sub_resource type="Resource" id="Resource_ec3mm"]
+[sub_resource type="Resource" id="Resource_qn8qu"]
 script = ExtResource("2_jp8bb")
 kind = &"modify_stat"
 stat_id = &"max_hp"
 amount = -5.0
 
-[sub_resource type="Resource" id="Resource_phr51"]
+[sub_resource type="Resource" id="Resource_jp8bb"]
 script = ExtResource("3_re6q6")
 kind = &"always"
 
-[sub_resource type="Resource" id="Resource_e2pdc"]
+[sub_resource type="Resource" id="Resource_re6q6"]
 script = ExtResource("1_qn8qu")
-trigger = SubResource("Resource_phr51")
-effect = SubResource("Resource_ec3mm")
+trigger = SubResource("Resource_jp8bb")
+effect = SubResource("Resource_qn8qu")
 
 [resource]
 script = ExtResource("4_bqon4")
 id = &"curse_frail"
 display_name = "Placeholder Frail Curse"
-abilities = Array[ExtResource("1_qn8qu")]([SubResource("Resource_e2pdc")])
+abilities = Array[ExtResource("1_qn8qu")]([SubResource("Resource_re6q6")])

@@ -5,23 +5,23 @@
 [ext_resource type="Script" uid="uid://dufjr33xvprw5" path="res://scripts/data/trigger_data.gd" id="3_nw65y"]
 [ext_resource type="Script" uid="uid://cckf1qpegcuda" path="res://scripts/data/content_data.gd" id="4_grdhw"]
 
-[sub_resource type="Resource" id="Resource_g3isk"]
+[sub_resource type="Resource" id="Resource_kdgwh"]
 script = ExtResource("2_btbyj")
 kind = &"modify_stat"
 stat_id = &"luck"
 amount = 2.0
 
-[sub_resource type="Resource" id="Resource_rdwul"]
+[sub_resource type="Resource" id="Resource_btbyj"]
 script = ExtResource("3_nw65y")
 kind = &"on_level_up"
 
-[sub_resource type="Resource" id="Resource_5kf4r"]
+[sub_resource type="Resource" id="Resource_nw65y"]
 script = ExtResource("1_kdgwh")
-trigger = SubResource("Resource_rdwul")
-effect = SubResource("Resource_g3isk")
+trigger = SubResource("Resource_btbyj")
+effect = SubResource("Resource_kdgwh")
 
 [resource]
 script = ExtResource("4_grdhw")
 id = &"relic_levelup_test"
 display_name = "Placeholder Level-Up Relic"
-abilities = Array[ExtResource("1_kdgwh")]([SubResource("Resource_5kf4r")])
+abilities = Array[ExtResource("1_kdgwh")]([SubResource("Resource_nw65y")])

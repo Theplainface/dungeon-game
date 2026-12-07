@@ -5,37 +5,37 @@
 [ext_resource type="Script" uid="uid://dufjr33xvprw5" path="res://scripts/data/trigger_data.gd" id="3_4mkow"]
 [ext_resource type="Script" uid="uid://cckf1qpegcuda" path="res://scripts/data/content_data.gd" id="4_o7vhs"]
 
-[sub_resource type="Resource" id="Resource_w13wi"]
+[sub_resource type="Resource" id="Resource_07lb2"]
 script = ExtResource("2_2s8vr")
 kind = &"modify_stat"
 stat_id = &"luck"
 amount = 5.0
 
-[sub_resource type="Resource" id="Resource_hkriw"]
+[sub_resource type="Resource" id="Resource_2s8vr"]
 script = ExtResource("3_4mkow")
 kind = &"on_enter_hex"
 
-[sub_resource type="Resource" id="Resource_rcyut"]
+[sub_resource type="Resource" id="Resource_4mkow"]
 script = ExtResource("1_07lb2")
-trigger = SubResource("Resource_hkriw")
-effect = SubResource("Resource_w13wi")
+trigger = SubResource("Resource_2s8vr")
+effect = SubResource("Resource_07lb2")
 
-[sub_resource type="Resource" id="Resource_tb4w4"]
+[sub_resource type="Resource" id="Resource_o7vhs"]
 script = ExtResource("2_2s8vr")
 kind = &"add_curse"
 stat_id = &"curse_frail"
 
-[sub_resource type="Resource" id="Resource_v1lj7"]
+[sub_resource type="Resource" id="Resource_w13wi"]
 script = ExtResource("3_4mkow")
 kind = &"always"
 
-[sub_resource type="Resource" id="Resource_3dvaw"]
+[sub_resource type="Resource" id="Resource_hkriw"]
 script = ExtResource("1_07lb2")
-trigger = SubResource("Resource_v1lj7")
-effect = SubResource("Resource_tb4w4")
+trigger = SubResource("Resource_w13wi")
+effect = SubResource("Resource_o7vhs")
 
 [resource]
 script = ExtResource("4_o7vhs")
 id = &"relic_hex_test"
 display_name = "Placeholder Hex Relic"
-abilities = Array[ExtResource("1_07lb2")]([SubResource("Resource_rcyut"), SubResource("Resource_3dvaw")])
+abilities = Array[ExtResource("1_07lb2")]([SubResource("Resource_4mkow"), SubResource("Resource_hkriw")])

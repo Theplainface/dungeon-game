@@ -5,23 +5,23 @@
 [ext_resource type="Script" uid="uid://dufjr33xvprw5" path="res://scripts/data/trigger_data.gd" id="3_nsidp"]
 [ext_resource type="Script" uid="uid://cckf1qpegcuda" path="res://scripts/data/content_data.gd" id="4_q34qu"]
 
-[sub_resource type="Resource" id="Resource_ntfxm"]
+[sub_resource type="Resource" id="Resource_fe3px"]
 script = ExtResource("2_h5r7f")
 kind = &"modify_stat"
 stat_id = &"luck"
 amount = 2.0
 
-[sub_resource type="Resource" id="Resource_youiu"]
+[sub_resource type="Resource" id="Resource_h5r7f"]
 script = ExtResource("3_nsidp")
 kind = &"on_enter_circle"
 
-[sub_resource type="Resource" id="Resource_xg1qd"]
+[sub_resource type="Resource" id="Resource_nsidp"]
 script = ExtResource("1_fe3px")
-trigger = SubResource("Resource_youiu")
-effect = SubResource("Resource_ntfxm")
+trigger = SubResource("Resource_h5r7f")
+effect = SubResource("Resource_fe3px")
 
 [resource]
 script = ExtResource("4_q34qu")
 id = &"relic_circle_test"
 display_name = "Placeholder Circle Relic"
-abilities = Array[ExtResource("1_fe3px")]([SubResource("Resource_xg1qd")])
+abilities = Array[ExtResource("1_fe3px")]([SubResource("Resource_nsidp")])
