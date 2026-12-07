@@ -1,6 +1,7 @@
 extends Control
 
 const ROLLS_SHOWN: int = 5
+const TREE_MIN_HEIGHT: float = 300.0
 
 var _registry: ContentRegistry = ContentRegistry.new()
 var _tree: Tree
@@ -11,7 +12,7 @@ var _status_label: Label
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_registry.load_all()
 	_build_ui()
 	_populate_tree()
@@ -26,10 +27,10 @@ func _make_label(text_value: String) -> Label:
 
 func _build_ui() -> void:
 	var margin: MarginContainer = MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
 		margin.add_theme_constant_override(side, 12)
 	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
@@ -62,6 +63,7 @@ func _build_ui() -> void:
 
 	_tree = Tree.new()
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tree.custom_minimum_size = Vector2(0.0, TREE_MIN_HEIGHT)
 	_tree.columns = 2
 	_tree.hide_root = true
 	_tree.set_column_expand(0, true)
@@ -123,6 +125,7 @@ func _refresh_status() -> void:
 func _on_roll_pressed() -> void:
 	if _table_picker.item_count == 0:
 		return
+	_seed_box.apply()
 	var table_id: StringName = StringName(_table_picker.get_item_text(_table_picker.selected))
 	var table: DropTable = _registry.get_table(table_id)
 	if table == null:
