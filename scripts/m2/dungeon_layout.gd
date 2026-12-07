@@ -18,6 +18,17 @@ const TEST_ROOM: PackedStringArray = [
 	"#######",
 ]
 
+## Two rooms joined by a one-cell doorway, with one pillar in the east room.
+const TEST_FLOOR: PackedStringArray = [
+	"###########",
+	"#.....#...#",
+	"#.....#...#",
+	"#..S......#",
+	"#.....#...#",
+	"#.....#.#.#",
+	"###########",
+]
+
 
 static func get_width(rows: PackedStringArray) -> int:
 	return rows[0].length() if rows.size() > 0 else 0

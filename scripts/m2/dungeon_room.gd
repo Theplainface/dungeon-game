@@ -11,7 +11,7 @@ const WALL_COLOR: Color = Color(0.32, 0.30, 0.28)
 const CEILING_COLOR: Color = Color(0.12, 0.11, 0.11)
 const NO_START_CELL: Vector2i = Vector2i(-1, -1)
 
-var _rows: PackedStringArray = DungeonLayout.TEST_ROOM
+var _rows: PackedStringArray = DungeonLayout.TEST_FLOOR
 
 @onready var _player: GridPlayer = $GridPlayer
 
