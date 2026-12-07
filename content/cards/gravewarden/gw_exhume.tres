@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cnwoo4q31xbge"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_gisu3"]
+[ext_resource type="Script" uid="uid://puetm14nowro" path="res://scripts/data/effect_data.gd" id="2_kia65"]
+[ext_resource type="Script" uid="uid://c7v004nv1r8r5" path="res://scripts/data/card_data.gd" id="3_ag8k0"]
+
+[sub_resource type="Resource" id="Resource_b6bue"]
+script = ExtResource("2_kia65")
+kind = &"draw"
+amount = 1.0
+
+[sub_resource type="Resource" id="Resource_ja6jr"]
+script = ExtResource("1_gisu3")
+effect = SubResource("Resource_b6bue")
+
+[resource]
+script = ExtResource("3_ag8k0")
+action_tag = 4
+character_id = &"gravewarden"
+id = &"gw_exhume"
+display_name = "Placeholder Exhume"
+abilities = Array[ExtResource("1_gisu3")]([SubResource("Resource_ja6jr")])

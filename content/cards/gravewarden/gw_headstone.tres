@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://d2wr1t1lmhv4a"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_thdq3"]
+[ext_resource type="Script" uid="uid://puetm14nowro" path="res://scripts/data/effect_data.gd" id="2_w6b0r"]
+[ext_resource type="Script" uid="uid://c7v004nv1r8r5" path="res://scripts/data/card_data.gd" id="3_xr445"]
+
+[sub_resource type="Resource" id="Resource_04sr0"]
+script = ExtResource("2_w6b0r")
+kind = &"block"
+amount = 10.0
+
+[sub_resource type="Resource" id="Resource_oaiyr"]
+script = ExtResource("1_thdq3")
+effect = SubResource("Resource_04sr0")
+
+[resource]
+script = ExtResource("3_xr445")
+action_tag = 2
+character_id = &"gravewarden"
+id = &"gw_headstone"
+display_name = "Placeholder Headstone"
+abilities = Array[ExtResource("1_thdq3")]([SubResource("Resource_oaiyr")])

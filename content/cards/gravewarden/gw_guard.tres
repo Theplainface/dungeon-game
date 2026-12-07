@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://thqslnyjx3dw"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_r4vq3"]
+[ext_resource type="Script" uid="uid://puetm14nowro" path="res://scripts/data/effect_data.gd" id="2_env7t"]
+[ext_resource type="Script" uid="uid://c7v004nv1r8r5" path="res://scripts/data/card_data.gd" id="3_u58xr"]
+
+[sub_resource type="Resource" id="Resource_d058t"]
+script = ExtResource("2_env7t")
+kind = &"block"
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_d6d4s"]
+script = ExtResource("1_r4vq3")
+effect = SubResource("Resource_d058t")
+
+[resource]
+script = ExtResource("3_u58xr")
+action_tag = 2
+character_id = &"gravewarden"
+id = &"gw_guard"
+display_name = "Placeholder Guard"
+abilities = Array[ExtResource("1_r4vq3")]([SubResource("Resource_d6d4s")])

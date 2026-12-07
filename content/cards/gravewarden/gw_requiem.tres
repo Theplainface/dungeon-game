@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://bt81fgpivnxvb"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_ss1nj"]
+[ext_resource type="Script" uid="uid://puetm14nowro" path="res://scripts/data/effect_data.gd" id="2_x3q3n"]
+[ext_resource type="Script" uid="uid://c7v004nv1r8r5" path="res://scripts/data/card_data.gd" id="3_0tqw1"]
+
+[sub_resource type="Resource" id="Resource_hlvga"]
+script = ExtResource("2_x3q3n")
+kind = &"heal"
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_73xyu"]
+script = ExtResource("1_ss1nj")
+effect = SubResource("Resource_hlvga")
+
+[resource]
+script = ExtResource("3_0tqw1")
+action_tag = 4
+character_id = &"gravewarden"
+id = &"gw_requiem"
+display_name = "Placeholder Requiem"
+abilities = Array[ExtResource("1_ss1nj")]([SubResource("Resource_73xyu")])

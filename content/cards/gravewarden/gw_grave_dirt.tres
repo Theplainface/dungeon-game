@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://c3ie7dgj3be3s"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_krvbx"]
+[ext_resource type="Script" uid="uid://puetm14nowro" path="res://scripts/data/effect_data.gd" id="2_dybay"]
+[ext_resource type="Script" uid="uid://dufjr33xvprw5" path="res://scripts/data/trigger_data.gd" id="3_xu8xq"]
+[ext_resource type="Script" uid="uid://c7v004nv1r8r5" path="res://scripts/data/card_data.gd" id="4_w3xjh"]
+
+[sub_resource type="Resource" id="Resource_ucxnx"]
+script = ExtResource("2_dybay")
+kind = &"damage"
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_wlmt6"]
+script = ExtResource("1_krvbx")
+effect = SubResource("Resource_ucxnx")
+
+[sub_resource type="Resource" id="Resource_kedgp"]
+script = ExtResource("2_dybay")
+kind = &"disable_card"
+amount = 1.0
+
+[sub_resource type="Resource" id="Resource_y43c6"]
+script = ExtResource("3_xu8xq")
+kind = &"on_hit"
+
+[sub_resource type="Resource" id="Resource_6nbic"]
+script = ExtResource("1_krvbx")
+trigger = SubResource("Resource_y43c6")
+effect = SubResource("Resource_kedgp")
+
+[resource]
+script = ExtResource("4_w3xjh")
+action_tag = 1
+character_id = &"gravewarden"
+id = &"gw_grave_dirt"
+display_name = "Placeholder Grave Dirt"
+abilities = Array[ExtResource("1_krvbx")]([SubResource("Resource_wlmt6"), SubResource("Resource_6nbic")])
