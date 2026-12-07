@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://dv2cohv50rioi"]
+
+[ext_resource type="Script" uid="uid://dl8huqxdfq6y3" path="res://scripts/m1/playground.gd" id="1_kjipb"]
+[ext_resource type="Script" uid="uid://cpykhiarh4e63" path="res://scripts/m1/cube_mover.gd" id="2_8u1qe"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_e2dqf"]
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_go31y"]
+size = Vector3(20, 0.5, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kjipb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8u1qe"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_04lbw"]
+size = Vector3(2, 0.1, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_is2eg"]
+size = Vector3(2, 2, 2)
+
+[node name="Playground" type="Node3D" unique_id=709905255]
+script = ExtResource("1_kjipb")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=313503804]
+transform = Transform3D(1, 0, 0, 0, 0.76604444, 0.6427876, 0, -0.6427876, 0.76604444, 0, 8, 10)
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=410000248]
+transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=335106560]
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Floor" unique_id=1806975944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("BoxMesh_e2dqf")
+
+[node name="FloorShape" type="CollisionShape3D" parent="Floor" unique_id=200132422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape3D_go31y")
+
+[node name="Cube" type="CharacterBody3D" parent="." unique_id=1797802668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+script = ExtResource("2_8u1qe")
+
+[node name="CubeMesh" type="MeshInstance3D" parent="Cube" unique_id=207003106]
+mesh = SubResource("BoxMesh_kjipb")
+
+[node name="CubeShape" type="CollisionShape3D" parent="Cube" unique_id=880568881]
+shape = SubResource("BoxShape3D_8u1qe")
+
+[node name="Goal" type="Area3D" parent="." unique_id=322838492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+
+[node name="GoalMesh" type="MeshInstance3D" parent="Goal" unique_id=979785094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_04lbw")
+
+[node name="GoalShape" type="CollisionShape3D" parent="Goal" unique_id=2092860392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_is2eg")
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1054346930]
+
+[node name="StatusLabel" type="Label" parent="Hud" unique_id=1687334394]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 16.0
+offset_bottom = 16.0
