@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DropTable" format=3 uid="uid://g8pk7gf8n4ol"]
+
+[ext_resource type="Script" uid="uid://cjie8eyb2v50h" path="res://scripts/data/drop_entry.gd" id="1_jb2yb"]
+[ext_resource type="Script" uid="uid://ciri28aaccwda" path="res://scripts/data/drop_table.gd" id="2_xw1v2"]
+
+[sub_resource type="Resource" id="Resource_usbsl"]
+script = ExtResource("1_jb2yb")
+item_id = &"relic_hex_test"
+
+[resource]
+script = ExtResource("2_xw1v2")
+id = &"table_relic_hex"
+requires_curse = true
+entries = Array[ExtResource("1_jb2yb")]([SubResource("Resource_usbsl")])

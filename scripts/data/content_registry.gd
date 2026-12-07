@@ -7,12 +7,14 @@ const STAT_EFFECT_KINDS: Array[StringName] = [&"modify_stat", &"raise_cap"]
 
 var _items: Dictionary = {}
 var _stats: Dictionary = {}
+var _tables: Dictionary = {}
 var _load_errors: PackedStringArray = []
 
 
 func load_all() -> void:
 	_items.clear()
 	_stats.clear()
+	_tables.clear()
 	_load_errors.clear()
 	_scan(ROOT)
 
@@ -25,6 +27,10 @@ func stat_count() -> int:
 	return _stats.size()
 
 
+func table_count() -> int:
+	return _tables.size()
+
+
 func has_item(id: StringName) -> bool:
 	return _items.has(id)
 
@@ -35,6 +41,17 @@ func get_item(id: StringName) -> ContentData:
 
 func get_stat(id: StringName) -> StatDefinition:
 	return _stats.get(id) as StatDefinition
+
+
+func get_table(id: StringName) -> DropTable:
+	return _tables.get(id) as DropTable
+
+
+func _has_curse(item: ContentData) -> bool:
+	for ability: AbilityData in item.abilities:
+		if ability != null and ability.effect != null and ability.effect.kind == &"add_curse":
+			return true
+	return false
 
 
 func validate() -> PackedStringArray:
@@ -54,6 +71,15 @@ func validate() -> PackedStringArray:
 			var deed: DeedData = item
 			if not _items.has(deed.unlocks_id):
 				problems.append("%s: unlocks unknown card '%s'" % [deed.id, deed.unlocks_id])
+	for table: DropTable in _tables.values():
+		if table.entries.is_empty():
+			problems.append("table %s: has no entries" % table.id)
+		for entry: DropEntry in table.entries:
+			var entry_item: ContentData = get_item(entry.item_id)
+			if entry_item == null:
+				problems.append("table %s: unknown item '%s'" % [table.id, entry.item_id])
+			elif table.requires_curse and not _has_curse(entry_item):
+				problems.append("table %s: '%s' has no curse but table requires one" % [table.id, entry.item_id])
 	return problems
 
 
@@ -76,6 +102,13 @@ func _register(path: String) -> void:
 		if _stats.has(stat.id):
 			_load_errors.append("Duplicate stat id '%s' (%s)" % [stat.id, path])
 		_stats[stat.id] = stat
+	elif res is DropTable:
+		var table: DropTable = res
+		if table.id == &"":
+			_load_errors.append("Empty table id in %s" % path)
+		elif _tables.has(table.id):
+			_load_errors.append("Duplicate table id '%s' (%s)" % [table.id, path])
+		_tables[table.id] = table
 	elif res is ContentData:
 		var item: ContentData = res
 		if item.id == &"":
