@@ -1,0 +1,26 @@
+# DECISIONS
+
+Running log of project decisions. Newest at the bottom of each section.
+
+## Drift from the Master Prompt (v1.0)
+
+| ID | Master prompt said | What we did instead | Why | Date |
+|---|---|---|---|---|
+| D-001 | Section 7: Godot standard build, NOT .NET, GDScript only | Godot .NET (Mono) build installed. SDKs 8.0.428 and 10.0.401. Game code stays statically typed GDScript. | The Godot-MCP addon is written in C#, so the editor must be the .NET build. | 2026-12-07 |
+| D-002 | Not covered | Godot-MCP addon 0.45.1 installed in addons/godot_mcp and committed (5e5a507). The AI assistant connects over HTTPS and can read and edit the project. | Lets the mentor inspect scenes, validate scripts, and run the game for error logs. | 2026-12-07 |
+| D-003 | Section 7: .gitignore ignores .godot only | Also ignore MCP client config files, .ai-game-dev/ and .claude/ (commits d92e5fc, 2ebdf81). | These folders are written by the addon (for example code snippets and agent skill files) and may hold local settings or credentials. Not game content. | 2026-12-07 |
+
+## Working rules
+
+- D-004: The AI mentor makes NO write to the project (scenes, scripts, settings, files) without an explicit "yes" to a stated change. Read-only checks are allowed.
+- D-005: A legacy "godot-ai" plugin (v4.5.2) was tried and removed (commit 002f03a reverted). Only godot_mcp is enabled in Project Settings > Plugins.
+- D-006: Blank scene node_3d.tscn deleted. Main scene is res://scenes/m1/playground.tscn.
+- D-007: Movement input actions: move_forward (W, Up), move_back (S, Down), move_left (A, Left), move_right (D, Right). Gamepad bindings come later.
+
+## Open decisions (from Master Prompt section 10)
+
+- Triggers for switching perspectives, and exact Crypt rules for entering Perspective A.
+- Shared systems: inventory, currency, stats, which items transfer between modes.
+- Combat layout: Persona-style wheel vs simpler list layout (Perspective B).
+- Game title, final character names, pet-fish system details.
+- Multiplayer design (co-op vs PvP) and Steam Workshop approach.
