@@ -31,6 +31,22 @@ func table_count() -> int:
 	return _tables.size()
 
 
+func item_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for key: StringName in _items.keys():
+		ids.append(key)
+	ids.sort()
+	return ids
+
+
+func table_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for key: StringName in _tables.keys():
+		ids.append(key)
+	ids.sort()
+	return ids
+
+
 func has_item(id: StringName) -> bool:
 	return _items.has(id)
 

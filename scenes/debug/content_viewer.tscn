@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://yjfsg0kn38jf"]
+
+[ext_resource type="Script" uid="uid://dj8h5qjn5u0t7" path="res://scripts/debug/content_viewer.gd" id="1_4oi5w"]
+
+[node name="ContentViewer" type="Control" unique_id=1769655118]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_4oi5w")
