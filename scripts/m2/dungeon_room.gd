@@ -39,6 +39,8 @@ func _place_player() -> void:
 	if start == NO_START_CELL:
 		push_error("DungeonRoom: the layout has no start cell (S).")
 		return
+	_player.is_blocked = is_wall
+	_player.cell_to_world = cell_to_world
 	_player.place(start, cell_to_world(start), GridPlayer.Facing.NORTH)
 
 
