@@ -12,3 +12,6 @@ mcp.json
 .codex/
 .kilocode/
 opencode.json
+# MCP agent folders (local only)
+.ai-game-dev/
+.claude/
