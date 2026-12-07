@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DeedData" format=3 uid="uid://clqfm4e4yjhbi"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_uv8ei"]
+[ext_resource type="Script" uid="uid://cwwdpto5dcmk0" path="res://scripts/data/deed_data.gd" id="2_f4tui"]
+
+[resource]
+script = ExtResource("2_f4tui")
+hidden = true
+unlocks_id = &"gw_exhume"
+id = &"deed_cycle_five"
+display_name = "Placeholder: Restless Dead"

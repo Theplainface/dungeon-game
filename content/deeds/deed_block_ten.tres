@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DeedData" format=3 uid="uid://gs4eijlc2h83"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_if6h5"]
+[ext_resource type="Script" uid="uid://cwwdpto5dcmk0" path="res://scripts/data/deed_data.gd" id="2_5hgq3"]
+
+[resource]
+script = ExtResource("2_5hgq3")
+unlocks_id = &"gw_headstone"
+hint_text = "Block ten attacks in a single fight."
+id = &"deed_block_ten"
+display_name = "Placeholder: Stone Wall"

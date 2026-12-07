@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DeedData" format=3 uid="uid://c1njngsv1xv4h"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_0kbll"]
+[ext_resource type="Script" uid="uid://cwwdpto5dcmk0" path="res://scripts/data/deed_data.gd" id="2_odscx"]
+
+[resource]
+script = ExtResource("2_odscx")
+unlocks_id = &"gw_grave_dirt"
+hint_text = "Win a fight without taking damage."
+id = &"deed_flawless_fight"
+display_name = "Placeholder: Untouched"
