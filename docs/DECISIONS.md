@@ -16,6 +16,9 @@ Running log of project decisions. Newest at the bottom of each section.
 - D-005: A legacy "godot-ai" plugin (v4.5.2) was tried and removed (commit 002f03a reverted). Only godot_mcp is enabled in Project Settings > Plugins.
 - D-006: Blank scene node_3d.tscn deleted. Main scene is res://scenes/m1/playground.tscn.
 - D-007: Movement input actions: move_forward (W, Up), move_back (S, Down), move_left (A, Left), move_right (D, Right). Gamepad bindings come later.
+- D-008: The M2 test room is a 5x5 grid. The roughly 8x8 corridor/room size is revisited when we map the actual floors for each mode.
+- D-009: The dungeon map is data, not scene nodes. A text layout in scripts/m2/dungeon_layout.gd is turned into floor, ceiling and walls at runtime by dungeon_room.gd.
+- D-010: Added input actions turn_left (Q) and turn_right (E). Movement is one cell per step with a tween, and input is ignored while a move is playing. Gamepad bindings come later.
 
 ## Open decisions (from Master Prompt section 10)
 
