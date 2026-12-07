@@ -1,6 +1,7 @@
 class_name DungeonRoom
 extends Node3D
-## Builds the floor, ceiling and walls of a room from a DungeonLayout at runtime.
+## Builds the floor, ceiling and walls of a room from a DungeonLayout at runtime,
+## then places the player on the start cell.
 
 const CELL_SIZE: float = 2.0
 const WALL_HEIGHT: float = 2.5
@@ -8,12 +9,16 @@ const SLAB_THICKNESS: float = 0.2
 const FLOOR_COLOR: Color = Color(0.18, 0.17, 0.16)
 const WALL_COLOR: Color = Color(0.32, 0.30, 0.28)
 const CEILING_COLOR: Color = Color(0.12, 0.11, 0.11)
+const NO_START_CELL: Vector2i = Vector2i(-1, -1)
 
 var _rows: PackedStringArray = DungeonLayout.TEST_ROOM
+
+@onready var _player: GridPlayer = $GridPlayer
 
 
 func _ready() -> void:
 	_build_room()
+	_place_player()
 
 
 ## Returns the world position of the center of a cell, at floor level.
@@ -27,6 +32,14 @@ func is_wall(cell: Vector2i) -> bool:
 
 func get_start_cell() -> Vector2i:
 	return DungeonLayout.find_start(_rows)
+
+
+func _place_player() -> void:
+	var start: Vector2i = get_start_cell()
+	if start == NO_START_CELL:
+		push_error("DungeonRoom: the layout has no start cell (S).")
+		return
+	_player.place(start, cell_to_world(start), GridPlayer.Facing.NORTH)
 
 
 func _build_room() -> void:

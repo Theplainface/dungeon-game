@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bjw37fn35lctg"]
+
+[ext_resource type="Script" uid="uid://osnf0igc3obf" path="res://scripts/m2/grid_player.gd" id="1_rlh72"]
+
+[node name="GridPlayer" type="Node3D" unique_id=542434342]
+script = ExtResource("1_rlh72")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=620445751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+current = true
