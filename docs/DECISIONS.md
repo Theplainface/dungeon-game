@@ -43,6 +43,8 @@ Running log of project decisions. Newest at the bottom of each section.
 - Deferred from M4: more than one enemy and more than one party member in the debug scene. The session already accepts lists.
 - Deferred from M4: after a forced discard the hand stays short until the next play. Decide whether it should refill at once.
 - To confirm: the wheel advancing after enemy actions (D-013) was assumed and has not been confirmed by the design.
+- Character ideas (working list, names not final): Heavy Knight, Samurai, Saint, Lovestruck Prince and Noble King. They would sit alongside the Gravewarden (demo character) and the planned Fisherman. Playstyles, cards and stats are not designed yet.
+- Inspiration: Let It Die, for how its floors are structured and made. Which parts we borrow is undecided. Study it before the seeded floor generator work.
 
 ## Open decisions (from Master Prompt section 10)
 
