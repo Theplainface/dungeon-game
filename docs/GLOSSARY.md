@@ -21,3 +21,14 @@ Plain-language terms, added the first time they appear.
 - **Callable**: a reference to a function that can be stored in a variable and called later. The room hands the player its wall check this way.
 - **Data-driven map**: the dungeon is described by text rows in a script, and the game builds the walls from it, instead of placing every wall by hand.
 - **HUD**: text or icons drawn on top of the game, such as the cell and facing readout.
+- **Tile**: one slot on the combat wheel. It names an action type, such as Strike or Guard.
+- **Wheel**: the ring of tiles that sets which action is highlighted. It advances after every action.
+- **Match**: playing the action that fits the highlighted tile. A match gives a bonus (currently x1.5).
+- **Cycle**: spend a tile to swap a card in your hand for a new one.
+- **Overflow**: drawing a card when the hand is already full. You must discard the new card or one from your hand.
+- **Telegraph**: the enemy shows its next action ahead of time so you can plan around it.
+- **Team**: which side a combatant fights for (player or enemy). Named Team because Godot already has a built-in Side.
+- **Turn queue**: the order units act in during a round, by speed, highest first.
+- **Block**: temporary protection that absorbs damage before HP is lost.
+- **Seed**: a number that fixes the random results, so the same seed replays the same shuffle.
+- **Effect runner**: the script that applies a card or action effect (damage, block, heal, stat change) to its target.

@@ -21,10 +21,28 @@ Running log of project decisions. Newest at the bottom of each section.
 - D-010: Added input actions turn_left (Q) and turn_right (E). Movement is one cell per step with a tween, and input is ignored while a move is playing. Gamepad bindings come later.
 - D-011: The M2 HUD (scripts/m2/dungeon_hud.gd) is built in code, not as a scene, for now. It can become a scene when it grows.
 
+- D-012: Combat rhythm is matching-only. The wheel highlights one action tile, and playing the matching action gives a bonus. There is no real-time timing, except possibly for select bosses.
+- D-013: The Crypt wheel tiles are Strike, Guard, Item, Order and Hand. Flee exists only in the Spire. The wheel advances after every action, including enemy actions (assumed, not yet confirmed).
+- D-014: The match bonus is a flat 1.5 multiplier on damage, block and heal. It is a configurable placeholder. Basic actions are Strike = 5 damage and Guard = 4 block, also placeholders.
+- D-015: Deck rules. Hand maximum and starting size is 3, and there is no exhaust. A played card goes to the discard pile and the hand refills automatically. If the hand overflows, the player must discard either the new card or a card from the hand. Cycling a card costs a tile. A disabled card stays in the deck and cannot be played for the rest of the battle.
+- D-016: Turn order. Each living unit gets one tile per round, sorted by speed (highest first). Ties are broken by roster order. Speed changes apply from the next round. Dead units are skipped.
+- D-017: Enemy actions are telegraphed. For now an enemy cycles through its actions in order. Smarter enemy decisions are deferred. There is one placeholder enemy, tier "light" (24 HP, speed 6, Claw 6 damage, Brace 5 block).
+- D-018: Card triggers and conditions are ignored for now. The effects draw, disable_card and add_curse report "unsupported" until they are built.
+- D-019: All combat randomness (shuffles, drops) comes from a seed, so a fight can be replayed exactly. The debug scene lets you type the seed.
+
 ## Later ideas
 
 - Camera shake and a sound effect when the player bumps into a wall. Needs a bumped signal on GridPlayer, since a blocked step is currently silent.
 - A map check that every row of a DungeonLayout has the same length, so a hand-edited map cannot cause an index error.
+- Deferred from M4: card triggers and conditions (the effect runner ignores them).
+- Deferred from M4: the draw, disable_card and add_curse effects, which currently report unsupported.
+- Deferred from M4: how long a disabled card stays disabled (counter or duration, configurable).
+- Deferred from M4: smarter enemy decisions. Enemies cycle through their actions in order for now.
+- Deferred from M4: the Item, Order, Hand and Flee wheel actions. Only Strike and Guard have buttons in the debug scene.
+- Deferred from M4: tile tags and match bonuses for enemy actions, so enemies can also match the wheel.
+- Deferred from M4: more than one enemy and more than one party member in the debug scene. The session already accepts lists.
+- Deferred from M4: after a forced discard the hand stays short until the next play. Decide whether it should refill at once.
+- To confirm: the wheel advancing after enemy actions (D-013) was assumed and has not been confirmed by the design.
 
 ## Open decisions (from Master Prompt section 10)
 
