@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://datldgo15rn5m"]
+
+[ext_resource type="Script" uid="uid://cbc8nmxo4jh0y" path="res://scripts/data/ability_data.gd" id="1_bjovl"]
+[ext_resource type="Script" uid="uid://buaig31c5hd7i" path="res://scripts/data/enemy_action.gd" id="2_5buxq"]
+[ext_resource type="Script" uid="uid://puetm14nowro" path="res://scripts/data/effect_data.gd" id="3_2rk32"]
+[ext_resource type="Script" uid="uid://hihfhiv0vs18" path="res://scripts/data/enemy_data.gd" id="4_1ox0b"]
+
+[sub_resource type="Resource" id="Resource_jw5x1"]
+script = ExtResource("3_2rk32")
+kind = &"damage"
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_7swbh"]
+script = ExtResource("2_5buxq")
+id = &"claw"
+display_name = "Claw"
+effect = SubResource("Resource_jw5x1")
+
+[sub_resource type="Resource" id="Resource_ebdeg"]
+script = ExtResource("3_2rk32")
+kind = &"block"
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_81wns"]
+script = ExtResource("2_5buxq")
+id = &"brace"
+display_name = "Brace"
+target = &"self"
+effect = SubResource("Resource_ebdeg")
+
+[resource]
+script = ExtResource("4_1ox0b")
+base_stats = {
+&"max_hp": 24.0,
+&"speed": 6.0
+}
+actions = Array[ExtResource("2_5buxq")]([SubResource("Resource_7swbh"), SubResource("Resource_81wns")])
+id = &"enemy_light_test"
+display_name = "Placeholder Light Enemy"

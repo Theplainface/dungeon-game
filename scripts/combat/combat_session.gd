@@ -1,0 +1,214 @@
+class_name CombatSession
+extends RefCounted
+
+# Runs one fight: party, enemies, deck, wheel and speed queue.
+# Placeholder rules for the debug scene:
+# - Card abilities run directly and their triggers are ignored.
+# - Damage targets the first living opponent. Block, heal and stat effects target the actor.
+# - After every action (player or enemy) the wheel and the queue advance.
+# - Enemy turns resolve automatically using their telegraphed action (no tile bonus yet).
+
+const WHEEL_STRIKE_DAMAGE: float = 5.0
+const WHEEL_GUARD_BLOCK: float = 4.0
+const MAX_AUTO_STEPS: int = 50
+
+var party: Party = Party.new()
+var enemies: Array[EnemyUnit] = []
+var deck: Deck = Deck.new()
+var wheel: TileWheel = TileWheel.new()
+var queue: TurnQueue = TurnQueue.new()
+var log_lines: Array[String] = []
+var outcome: StringName = &""
+
+var _runner: EffectRunner = EffectRunner.new()
+
+
+func setup(registry: ContentRegistry, members: Array[CombatantState], enemy_datas: Array[EnemyData], cards: Array[CardData], seed_value: int, spire: bool = false) -> void:
+	party = Party.new()
+	enemies.clear()
+	log_lines.clear()
+	outcome = &""
+	for member: CombatantState in members:
+		party.add_member(member)
+	for data: EnemyData in enemy_datas:
+		enemies.append(EnemyUnit.new(data, registry))
+	deck = Deck.new()
+	deck.setup(cards, seed_value)
+	deck.refill()
+	wheel = TileWheel.new()
+	wheel.setup(spire)
+	var roster: Array[CombatantState] = []
+	roster.append_array(party.members)
+	for unit: EnemyUnit in enemies:
+		roster.append(unit.combatant)
+	queue = TurnQueue.new()
+	queue.build(roster)
+	_log("Fight starts (seed %d)." % seed_value)
+	_run_enemy_turns()
+
+
+func current_actor() -> CombatantState:
+	return queue.current()
+
+
+func is_player_turn() -> bool:
+	var actor: CombatantState = queue.current()
+	return outcome == &"" and actor != null and actor.team == CombatantState.Team.PLAYER
+
+
+func can_act() -> bool:
+	return is_player_turn() and not deck.has_pending_overflow()
+
+
+func play_card(instance: CardInstance) -> bool:
+	if not can_act() or not deck.hand.has(instance) or not instance.is_playable():
+		return false
+	var actor: CombatantState = queue.current()
+	var tag: StringName = TileWheel.tag_for_card(instance.card)
+	var multiplier: float = wheel.multiplier_for(tag)
+	_log("%s plays %s%s." % [actor.display_name, instance.card.display_name, _match_text(tag, multiplier)])
+	deck.play(instance)
+	for ability: AbilityData in instance.card.abilities:
+		if ability != null and ability.effect != null:
+			_apply_effect(ability.effect, actor, multiplier)
+	_finish_action()
+	return true
+
+
+func wheel_strike() -> bool:
+	return _wheel_action(TileWheel.STRIKE, &"damage", WHEEL_STRIKE_DAMAGE, "Strike")
+
+
+func wheel_guard() -> bool:
+	return _wheel_action(TileWheel.GUARD, &"block", WHEEL_GUARD_BLOCK, "Guard")
+
+
+# Cycling swaps a hand card for a new one and costs a tile.
+func cycle_card(instance: CardInstance) -> bool:
+	if not can_act() or not deck.cycle(instance):
+		return false
+	_log("%s cycles %s (costs a tile)." % [queue.current().display_name, instance.card.display_name])
+	_finish_action()
+	return true
+
+
+# Resolves a pending overflow by discarding the new card or a card from the hand.
+func resolve_overflow(instance: CardInstance) -> bool:
+	if outcome != &"" or not deck.resolve_overflow(instance):
+		return false
+	_log("Hand is full: discarded %s." % instance.card.display_name)
+	return true
+
+
+func _wheel_action(tag: StringName, kind: StringName, amount: float, label: String) -> bool:
+	if not can_act():
+		return false
+	var actor: CombatantState = queue.current()
+	var multiplier: float = wheel.multiplier_for(tag)
+	_log("%s uses %s%s." % [actor.display_name, label, _match_text(tag, multiplier)])
+	var effect: EffectData = EffectData.new()
+	effect.kind = kind
+	effect.amount = amount
+	_apply_effect(effect, actor, multiplier)
+	_finish_action()
+	return true
+
+
+func _match_text(tag: StringName, multiplier: float) -> String:
+	if wheel.matches(tag):
+		return " (matches the %s tile, x%.2f)" % [tag, multiplier]
+	return ""
+
+
+func _apply_effect(effect: EffectData, actor: CombatantState, multiplier: float) -> void:
+	var targets: Array[CombatantState] = []
+	match effect.kind:
+		&"draw":
+			var drawn: Array[CardInstance] = deck.draw(int(effect.amount))
+			_log("  %s draws %d card(s)." % [actor.display_name, drawn.size()])
+			if deck.has_pending_overflow():
+				_log("  Hand is full: discard the new card or one from your hand.")
+			return
+		&"damage":
+			var opponents: Array[CombatantState] = _opponents_of(actor)
+			if not opponents.is_empty():
+				targets.append(opponents[0])
+		&"block", &"heal", &"modify_stat", &"raise_cap":
+			targets.append(actor)
+		_:
+			_log("  Effect '%s' is not handled yet." % effect.kind)
+			return
+	_log_results(_runner.apply(effect, actor, targets, &"", multiplier))
+
+
+func _opponents_of(actor: CombatantState) -> Array[CombatantState]:
+	var result: Array[CombatantState] = []
+	if actor.team == CombatantState.Team.PLAYER:
+		for unit: EnemyUnit in enemies:
+			if unit.combatant.is_alive():
+				result.append(unit.combatant)
+	else:
+		result.append_array(party.living_members())
+	return result
+
+
+func _log_results(results: Array[EffectRunner.Result]) -> void:
+	for result: EffectRunner.Result in results:
+		if result.applied:
+			_log("  %s: %s %.1f (hp %.1f/%.1f, block %.1f)" % [result.target.display_name, result.kind, result.amount, result.target.hp, result.target.max_hp(), result.target.block])
+		else:
+			_log("  %s: not applied (%s)" % [result.target.display_name, result.note])
+
+
+func _finish_action() -> void:
+	_check_outcome()
+	if outcome != &"":
+		return
+	wheel.advance()
+	queue.advance()
+	_run_enemy_turns()
+
+
+func _run_enemy_turns() -> void:
+	var steps: int = 0
+	while outcome == &"" and steps < MAX_AUTO_STEPS:
+		var actor: CombatantState = queue.current()
+		if actor == null or actor.team == CombatantState.Team.PLAYER:
+			break
+		var unit: EnemyUnit = _unit_for(actor)
+		if unit == null:
+			break
+		steps += 1
+		if unit.next_action != null:
+			_log("%s uses %s." % [actor.display_name, unit.next_action.display_name])
+		var opponents: Array[CombatantState] = []
+		opponents.assign(party.members)
+		_log_results(unit.act(_runner, opponents))
+		_check_outcome()
+		if outcome != &"":
+			break
+		wheel.advance()
+		queue.advance()
+
+
+func _unit_for(combatant: CombatantState) -> EnemyUnit:
+	for unit: EnemyUnit in enemies:
+		if unit.combatant == combatant:
+			return unit
+	return null
+
+
+func _check_outcome() -> void:
+	if party.is_defeated():
+		outcome = &"defeat"
+		_log("The party is defeated.")
+		return
+	for unit: EnemyUnit in enemies:
+		if unit.combatant.is_alive():
+			return
+	outcome = &"victory"
+	_log("Victory!")
+
+
+func _log(text: String) -> void:
+	log_lines.append(text)

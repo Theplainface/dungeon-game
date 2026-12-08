@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://boyfaqweayvgb"]
+
+[ext_resource type="Script" uid="uid://bgdpl4r0v230v" path="res://scripts/debug/combat_debug.gd" id="1_5y3w5"]
+
+[node name="CombatDebug" type="Control" unique_id=829564312]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_5y3w5")
