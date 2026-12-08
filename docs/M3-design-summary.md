@@ -9,7 +9,7 @@ Status: planning. Items marked "later" are parked until the demo works.
 ## Resource triangle (full loop is later)
 - Fish come from some Spire floors and Adventure, never the Crypt.
 - Runes: permanent character modifiers earned in the Crypt. They can raise stat caps or add multipliers.
-- Relics: picked in the Crypt, last only for that run, unlimited stacking. Demo pick triggers on a glowing blue hex circle on one tile.
+- Relics: picked in the Crypt, last only for that run, unlimited stacking. Demo pick triggers on a glowing blue magic circle on one tile. Hexes are reserved for stronger relics that carry curses.
 - Stat allocation applies in Spire and Adventure. The Crypt levels automatically and faster.
 
 ## Vocabulary (locked)
@@ -25,6 +25,8 @@ Card, Augment (permanent on a card), Rune, Relic, Item (puzzle inventory).
 - Parties up to 4 per side, 8 total. Enemies can join mid-fight.
 - Tiles follow the speed queue. Conditions and effects can add, skip or reorder tiles.
 - Tile hit = per-action bonus. A half-match (right action, wrong character) is nerfed to a single-digit bonus.
+- Matching only, no real-time timing. Timing mechanics may appear on select bosses later.
+- M4 combat test bed: The Crypt.
 - Misses cost nothing unless a debuff or card says so. A per-biome Strictness dial tunes this.
 - Hand of three, auto-refill. Cycling costs a tile. Forced discards and a card-disable debuff exist.
 
