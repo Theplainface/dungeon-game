@@ -53,3 +53,9 @@ Running log of project decisions. Newest at the bottom of each section.
 - Combat layout: Persona-style wheel vs simpler list layout (Perspective B).
 - Game title, final character names, pet-fish system details.
 - Multiplayer design (co-op vs PvP) and Steam Workshop approach.
+## M5 inventory decisions (2026-12-08)
+
+- D-020: Inventory grid dimensions are configurable; the debug prototype uses 6 x 4 cells. Item definitions extend ContentData and describe occupied cells. Rectangles and L-shapes are supported, with 90-degree rotation.
+- D-021: Every placed copy has a unique instance ID and separate origin/rotation; copies may share a definition. All occupied cells must be in bounds and may not overlap other items. Invalid adds/moves/rotations preserve existing state. Full inventory rejects a new placement without deleting stored items.
+- D-022: M5 interface is a standalone debug scene. Left mouse drags; R rotates the preview, snapping its bounding-box anchor to the cursor; Escape cancels. Green/red previews show validity. Original placement is committed only on a valid drop. Reset and Add 1-cell item are debug controls.
+- D-023: M5 scope is storage and placement. Stacking, item bonuses, merging and combat use are deferred. Save/load and cross-mode transfer are not implemented. Debug definitions are in-memory placeholders, not new registry content.

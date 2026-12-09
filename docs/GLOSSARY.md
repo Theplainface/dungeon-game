@@ -32,3 +32,9 @@ Plain-language terms, added the first time they appear.
 - **Block**: temporary protection that absorbs damage before HP is lost.
 - **Seed**: a number that fixes the random results, so the same seed replays the same shuffle.
 - **Effect runner**: the script that applies a card or action effect (damage, block, heal, stat change) to its target.
+
+- **Item shape**: the grid cells an inventory item occupies; an L-shape leaves an unused cell inside its rectangular bounds.
+- **Item definition**: shared content describing an inventory item, including its unrotated shape.
+- **Instance ID**: the unique name of one placed copy, separate from the shared definition ID.
+- **Placement**: a copy's grid origin and rotation. Invalid moves leave it unchanged.
+- **Placement preview**: a temporary ghost showing where a dragged item would fit, without moving the stored item yet.
