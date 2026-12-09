@@ -51,3 +51,7 @@ Plain-language terms, added the first time they appear.
 - **Floor validator**: an independent check that generated map data satisfies required structure, connectivity and marker rules.
 - **Cleared encounter**: a fight location already won in the current run; revisiting it does not start the fight or award its loot again.
 - **In-memory checkpoint**: a return location retained only while the current run exists; it preserves run progress but is not a saved game on disk.
+
+- **Static function**: a function called directly on a script class, without creating an instance first.
+- **Placeholder geometry**: simple temporary shapes used to verify a scene before final art.
+- **Walkable hub**: a menu presented as a space the player walks through to reach game modes; deferred until after this demo.

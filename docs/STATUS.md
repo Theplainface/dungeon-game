@@ -1,5 +1,45 @@
 # STATUS
 
+Snapshot: 2026-12-09, after M8 verification, before documentation staging/commit/push. Git history/status supersedes snapshots.
+
+## Current state
+
+- M0-M7 are committed. Startup verified clean main and fresh GitHub main at 7ae3da72a42123884a983a67d98ff342560d068f.
+- M8 is implemented and verified within its revised introduction-only scope; closeout is pending. Do not mark it fully closed until commit/push and final local/remote verification. M9 has not started.
+- M8 entry: res://scenes/adventure/adventure_introduction.tscn. Controller and layout: scripts/adventure/adventure_introduction.gd and adventure_introduction_layout.gd. Test: scripts/debug/m8_1_test.gd. Include all three generated .gd.uid files in the approved commit.
+- Reuses existing first-person GridPlayer/camera. Water, boundaries and character cell block movement. The approach is reachable. Fishing character, pier, rod, line and bobbing float are placeholder geometry. No combat, player fishing, dialogue, rewards or persistence. Main scene remains res://scenes/m1/playground.tscn.
+- Revised scope: Adventure gameplay is post-demo (D-032). M9 uses a conventional mode-selection menu; walkable hub and menu-style switching are post-demo (D-033). M8 presentation limits: D-034.
+
+## Verification (2026-12-09)
+
+- All 21 milestone regression scripts ran. Every exposed failure counter was zero. M4 printed 129 passing checks; M5: 81; M6: 72; M7: 116; M8: 22. Total M4-M8: 420 checks. M3 is print-based, outside this assertion total: 16 items, 4 stats, 3 tables, content validation OK and repeatability checks true.
+- Connector output omitted 31 individual regression log lines at its limit; all returned per-script counters were retained.
+- Full GDScript scan: 73 files, zero errors/warnings, not truncated.
+- Adventure standalone startup: 3 seconds windowless, exit 0, zero errors/warnings. Josh separately confirmed the expected manual behavior: shoreline display, walking/turning, water/character/boundary blocking and visible rod/line/bobbing float. No screenshot was supplied.
+
+## Environment and workflow
+
+- Confirmed Godot 4.7.2 stable official; .NET editor for the MCP addon; game code remains statically typed GDScript. Do not upgrade without approval.
+- Project: E:/Documents/GodotProjects/dungeon-game; GitHub: Theplainface/dungeon-game; main.
+- Startup: read current status, last eight commits/Git status, decisions open/later lists; confirm engine and run every scripts/debug/m*_test.gd. Repository takes precedence over chat.
+- Read-only project checks are allowed, but connector gates may require approval. Each write, launch, commit and push needs its own stated approval. EditorScript tests are RefCounted: do not call Free(); inspect for await before synchronous execution.
+- MCP discovery issue: Godot showed tools enabled while Perplexity exposed only three engine-management tools. Josh reported refreshing the tools fixed discovery; project tools subsequently executed successfully. Underlying cause was not established.
+
+## Open items and next steps
+
+- Review documentation diff and all seven new M8 files, stage only explicitly approved paths, then inspect staged diff and run git diff --cached --check. Earlier tracked diff --check passed but did not cover untracked M8 files.
+- Obtain separate commit and push approvals. Suggested message: M8: add walkable Adventure fishing introduction. Verify final clean status and fresh local/remote agreement.
+- Next milestone after M8 closes: M9 menus/transitions/pause/settings/save-load. First step: inspect existing mode entry scenes and agree the smallest menu and save-data scope. No M9 implementation is approved by this handoff.
+- Next decision ID: D-035. Existing deferred combat/inventory/Crypt/Spire features remain deferred. D-013 wheel-after-enemy-action assumption remains unconfirmed.
+- docs/M3-design-summary.md still needs a separately approved refresh. ERRORLOG E-009 lacks exact evidence; inspect the log before choosing another error ID. No ERRORLOG entry was added in M8.
+- M8 development had static-through-instance warnings in the new test (corrected, revalidated clean) and two C# wrapper compilation mistakes (scene string quoting and helper return type). Failed wrappers did not execute; corrected calls succeeded.
+
+---
+
+## Historical snapshot below (superseded where it conflicts with the current snapshot and Git)
+
+# STATUS
+
 Snapshot: 2026-12-08, after M7 verification and before M7 commit/push. Git history/status supersedes this snapshot.
 
 ## Where we are
