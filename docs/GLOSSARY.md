@@ -38,3 +38,11 @@ Plain-language terms, added the first time they appear.
 - **Instance ID**: the unique name of one placed copy, separate from the shared definition ID.
 - **Placement**: a copy's grid origin and rotation. Invalid moves leave it unchanged.
 - **Placement preview**: a temporary ghost showing where a dragged item would fit, without moving the stored item yet.
+
+- **Procedural generation**: building content from rules and randomness rather than placing every result by hand.
+- **Fork**: a route point offering alternative next rooms; this prototype offers three choices.
+- **Route key**: the recorded sequence of branch choices used with a seed to reproduce a particular fork.
+- **Progressive revelation**: showing the next fork only after completing the selected room, instead of building and showing the entire future tree.
+- **Generation weight**: a relative chance; zero excludes a room type, and larger positive values make it more likely.
+- **Segment**: a configurable group of completed rooms counted for prototype progression, not a finalized floor.
+- **State snapshot**: an independent copy of current route information that the interface can read without changing the route.
