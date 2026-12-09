@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/spire_floor_definition.gd" id="1_floor"]
+
+[resource]
+script = ExtResource("1_floor")
+id = &"spire_floor_1"
+display_name = "Spire Floor 1"
+floor_number = 1
+room_columns = 3
+room_rows = 2
+region_size = 7
+minimum_room_size = 3
+maximum_room_size = 5
+encounter_count = 3
+enemy_id = &"enemy_light_test"
+loot_table_id = &"table_spire_floor_1"

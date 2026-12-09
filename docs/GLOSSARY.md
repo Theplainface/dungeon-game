@@ -46,3 +46,8 @@ Plain-language terms, added the first time they appear.
 - **Generation weight**: a relative chance; zero excludes a room type, and larger positive values make it more likely.
 - **Segment**: a configurable group of completed rooms counted for prototype progression, not a finalized floor.
 - **State snapshot**: an independent copy of current route information that the interface can read without changing the route.
+
+- **Floor definition**: configurable data describing a generated floor and the enemy/loot content it uses, separate from a collectible item.
+- **Floor validator**: an independent check that generated map data satisfies required structure, connectivity and marker rules.
+- **Cleared encounter**: a fight location already won in the current run; revisiting it does not start the fight or award its loot again.
+- **In-memory checkpoint**: a return location retained only while the current run exists; it preserves run progress but is not a saved game on disk.

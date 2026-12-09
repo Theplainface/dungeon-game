@@ -2,12 +2,15 @@
 class_name ContentRegistry
 extends RefCounted
 
+const FloorDefinition = preload("res://scripts/data/spire_floor_definition.gd")
+
 const ROOT: String = "res://content"
 const STAT_EFFECT_KINDS: Array[StringName] = [&"modify_stat", &"raise_cap"]
 
 var _items: Dictionary = {}
 var _stats: Dictionary = {}
 var _tables: Dictionary = {}
+var _floors: Dictionary = {}
 var _load_errors: PackedStringArray = []
 
 
@@ -15,6 +18,7 @@ func load_all() -> void:
 	_items.clear()
 	_stats.clear()
 	_tables.clear()
+	_floors.clear()
 	_load_errors.clear()
 	_scan(ROOT)
 
@@ -45,6 +49,22 @@ func table_ids() -> Array[StringName]:
 		ids.append(key)
 	ids.sort()
 	return ids
+
+
+func floor_count() -> int:
+	return _floors.size()
+
+
+func floor_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for key: StringName in _floors.keys():
+		ids.append(key)
+	ids.sort()
+	return ids
+
+
+func get_floor(id: StringName) -> FloorDefinition:
+	return _floors.get(id) as FloorDefinition
 
 
 func has_item(id: StringName) -> bool:
@@ -87,6 +107,16 @@ func validate() -> PackedStringArray:
 			var deed: DeedData = item
 			if not _items.has(deed.unlocks_id):
 				problems.append("%s: unlocks unknown card '%s'" % [deed.id, deed.unlocks_id])
+	for floor_definition: FloorDefinition in _floors.values():
+		for problem: String in floor_definition.validate():
+			problems.append("floor %s: %s" % [floor_definition.id, problem])
+		if not get_item(floor_definition.enemy_id) is EnemyData:
+			problems.append("floor %s: unknown or non-enemy id '%s'" % [floor_definition.id, floor_definition.enemy_id])
+		var loot_table: DropTable = get_table(floor_definition.loot_table_id)
+		if loot_table == null:
+			problems.append("floor %s: unknown loot table '%s'" % [floor_definition.id, floor_definition.loot_table_id])
+		elif not is_finite(loot_table.total_weight()) or loot_table.total_weight() <= 0.0:
+			problems.append("floor %s: loot table must have finite positive total weight" % floor_definition.id)
 	for table: DropTable in _tables.values():
 		if table.entries.is_empty():
 			problems.append("table %s: has no entries" % table.id)
@@ -113,7 +143,14 @@ func _scan(dir_path: String) -> void:
 
 func _register(path: String) -> void:
 	var res: Resource = load(path)
-	if res is StatDefinition:
+	if res is FloorDefinition:
+		var floor_definition: FloorDefinition = res
+		if floor_definition.id == &"":
+			_load_errors.append("Empty floor id in %s" % path)
+		elif _floors.has(floor_definition.id):
+			_load_errors.append("Duplicate floor id '%s' (%s)" % [floor_definition.id, path])
+		_floors[floor_definition.id] = floor_definition
+	elif res is StatDefinition:
 		var stat: StatDefinition = res
 		if _stats.has(stat.id):
 			_load_errors.append("Duplicate stat id '%s' (%s)" % [stat.id, path])

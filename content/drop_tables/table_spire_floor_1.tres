@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DropTable" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/drop_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="2_entry"]
+
+[sub_resource type="Resource" id="Entry_circle"]
+script = ExtResource("2_entry")
+item_id = &"relic_circle_test"
+weight = 1.0
+
+[sub_resource type="Resource" id="Entry_levelup"]
+script = ExtResource("2_entry")
+item_id = &"relic_levelup_test"
+weight = 1.0
+
+[resource]
+script = ExtResource("1_table")
+id = &"table_spire_floor_1"
+requires_curse = false
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_circle"), SubResource("Entry_levelup")])
