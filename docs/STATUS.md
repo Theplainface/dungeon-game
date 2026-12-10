@@ -92,3 +92,69 @@ Snapshot: 2026-12-08, after M7 verification and before M7 commit/push. Git histo
 
 - Review all M7 additions and the content_registry.gd diff; stage only approved M7 files, generated .gd.uid identities and these three docs after explicit approval. Current tracked git diff --check passed; that check did not cover untracked files.
 - Inspect staged diff and run git diff --cached --check. Obtain separate commit and push approvals. Verify final clean status and local/remote agreement. This pre-commit snapshot claims neither M7 commit nor push.
+
+## Latest update: M8 closed; M9 design planning (2026-12-09)
+
+This dated update supersedes conflicting earlier snapshots above. M8 was committed and pushed as 6bbdc63d133d8cb45829a42dd767e65f3ae64973 (M8: add walkable Adventure fishing introduction). Fresh live remote verification matched local main; working tree was clean at that verification. M8 is closed within D-032/D-034 scope. Documentation edits after that verification are not part of that commit.
+
+M9 planning has begun; no M9 gameplay/UI implementation or launch has occurred. Josh replaced the basic-button proposal with a polished mode wheel, living scenery, shared-composition mode music and unfurling secondary scroll. Mods means player-installed game modifications. Requirements, proposals, open scope and checkpoints: docs/M9-menu-design.md; decisions D-035 through D-039.
+
+Next: inspect available art/audio and Adventure scene/controller, then propose a precise visual-layout implementation slice. Do not silently build a mod loader, quest system or full run persistence from menu-entry requirements. Final save/load and panel behavior remain open. Main scene is still playground. Next decision ID: D-040. No commit/push is authorized for these M9 docs yet.
+
+## M9.1 visual preview written (2026-12-09)
+
+Standalone entry: res://scenes/menu/menu_preview.tscn. Static three-position wheel with Adventure focused; shoreline background, original placeholder Tower/Crypt silhouettes, static scroll layout with seven inactive entries. Preview headings are temporary UI copy, not game-title/lore decisions. Adventure background_preview defaults false; opt-in suppresses player/HUD creation only. Main scene unchanged. No rotation, blur, transitions, music, panel functions, pause, persistence or mod loading implemented. Files written; validation, launch and visual acceptance are pending. No commit/push.
+
+## Latest M9 update: corrected composition (2026-12-09)
+
+Supersedes conflicting earlier M9 layout descriptions. M9.1 files were written; after editor filesystem refresh imported SVGs, all 74 scripts validated with zero errors/warnings, not truncated. Three-second windowless preview startup passed: exit 0, zero errors/warnings. User manually confirmed the preview displayed as described, then clarified composition (D-040 through D-042). No screenshot was supplied.
+
+Target: handle-only closed scroll, rightward pull, writing reveal and hover glow; invisible ground-plane three-position carousel with 3D Tower/Crypt; Adventure as the wider-world backdrop. Existing visible ring/flat sprites/expanded scroll are obsolete layout placeholders, not approved final composition. Fishing shoreline remains acceptable temporarily. Spatial rotation mechanism and story/setting remain open.
+
+Next: exact proposal for spatial-motion and scroll study; no new implementation authorized by this documentation update. Main scene unchanged. No commit/push performed in M9. Next decision ID: D-043.
+
+## M9 spatial/scroll study written (2026-12-09)
+
+menu_preview.gd now uses an invisible three-point orbit, temporary box-built 3D Tower/Crypt, fixed camera/shoreline, and Left/Right 120-degree object rotation. Adventure has no standalone object. Closed scroll shows its handle; drag right/left opens/closes clipped paper, progressive character reveal approximates writing, and revealed labels have hover highlighting/shadow glow. Labels remain inactive; rotation blocked while scroll open/dragging and repeat rotation blocked during tween. Fixed-camera object rotation is an experiment, not final design. Old SVGs remain unused. No music, entry, persistence or final assets. New revision validation/runtime/manual review pending; previous revision checks do not cover this revision. Main scene unchanged; no launch/commit/push in this write.
+
+## M9 centered-view correction written (2026-12-09)
+
+User confirmed previous study controls/scroll behaved as expected, but rejected its outside-looking-in spatial composition. Clarified viewer at circle center, selected mode dominant, neighboring representation fragments at edges (D-043). Camera now sits above orbit center at (8,1.8,6), looking toward the empty Adventure slot at positive Z. Scroll/rotation code unchanged. This corrects viewpoint only; neighboring-edge hints remain pending and must not be reported complete. Validation/runtime/manual review of this revision pending. No launch, commit or push. Next decision ID: D-044.
+
+## M9 edge-hint study written (2026-12-09)
+
+Centered-camera revision passed 74-script validation (zero errors/warnings, not truncated) and three-second windowless startup (exit 0, zero errors/warnings). User explicitly accepted viewpoint as matching perfectly. New revision adds angle-driven presentation-copy hints of Tower/Crypt at edges, separate from unchanged true 120-degree orbit. Scroll unchanged; no Adventure object added. New hint revision validation/runtime/visual review pending. No launch, commit or push in this write.
+
+
+## M9 panorama-preview handoff (2026-12-09, 20:10 local)
+
+Supersedes earlier object-orbit and edge-hint descriptions for the current working preview, not every final-design requirement. Standalone entry remains res://scenes/menu/menu_preview.tscn; main scene is unchanged. Current menu_preview.gd uses PanoramaSkyMaterial and a turning Camera3D rather than moving separate Tower/Crypt objects.
+
+Working settings: vertical FOV 70 degrees; horizontal headings in Adventure/Tower/Crypt order [-64.5206527709961, 145.134994506836, 36.2613639831543]. Tower adds a provisional 5-degree upward tilt; Adventure/Crypt return to level. Josh accepted Tower framing as good enough for now. Mode heading restored at canvas position (430,580), above bottom controls; calibration instruction hidden. Right-click horizontal calibration remains available; changes during a run are session-only. Latest heading placement has not been separately visually accepted.
+
+Existing Left/Right selection and draggable scroll remain. Scroll labels are inactive; no mode entry, music, functional supporting panels, pause or persistence is implemented by this study. Keyboard scroll access, focus behavior and explicit entry/return rules remain to be designed and approved. Do not equate windowless startup with interaction or rendering verification.
+
+Latest verification: menu_preview.gd validates with zero errors/warnings. Three-second windowless startup after the heading and Tower-framing changes returned exit 0, zero errors/warnings. User screenshots reviewed for framing; automated startup did not exercise camera turns or scroll input.
+
+Panorama source assets/menu/main_menu_panorama_01.png is 1774x887, imported at the same dimensions, with no import size limit. Resolution is a known limitation; stretching/softness has not been fully diagnosed. Tower lacks a clearly readable foreground-to-hillside access route; Crypt approach alignment remains a minor unresolved composition issue. Artwork is a working backdrop, not accepted final-quality art. No replacement artwork or import-setting changes were made in this review.
+
+Post-demo direction from Josh: expand the settlement into a city; Tower should rise through and beyond clouds, with a look-up moment before entering it in the future walkable menu. This does not expand current demo implementation scope.
+
+Read-only Git check: latest local commit 6bbdc63 (M8); existing closeout records fresh remote agreement and M8 closure at that earlier verification. No fresh remote check was performed here. Working tree contains modified docs/ASSETS.md, docs/DECISIONS.md, docs/GLOSSARY.md, docs/STATUS.md, scripts/adventure/adventure_introduction.gd and untracked assets/, docs/M9-menu-design.md, scenes/menu/, scripts/menu/. No staging, commit or push in this review.
+
+Next: propose the smallest keyboard-scroll and explicit-confirmation slice, agreeing exact bindings, focus and entry/return behavior before edits. Living presentation, coordinated music, supporting panels, pause, settings and agreed save/load remain unfinished M9 work.
+
+
+## M9 prototype entry and return verified (2026-12-09, 20:32 local)
+
+This update supersedes earlier statements that keyboard scroll access and prototype mode entry/return are not implemented. M9 remains open. Standalone preview: res://scenes/menu/menu_preview.tscn; project main scene remains unchanged.
+
+Current menu supports Left/Right selection, Tab to animate the scroll open/closed, dragging the scroll, Escape to close it or dismiss the entry prompt, and Enter/keypad Enter to request explicit entry. Rotation and entry are blocked while the scroll is open/dragging or the camera is turning. Scroll destinations remain inactive.
+
+menu_mode_host.gd hosts a fresh Adventure introduction, Tower/Spire prototype or Crypt route-debug prototype in an isolated SubViewport. Return to menu button/F10 opens a discard confirmation and disables processing/input for the hosted viewport. Resume restores it; Discard and return frees the hosted session, restores the same selected menu camera view, and leaves the scroll closed. This is a return-confirmation pause, not a complete pause/settings system. No session progress is saved. Standalone mode scene files remain unchanged by the integration.
+
+Verification after integration: all 75 GDScript files validated with zero errors/warnings, not truncated. Three-second windowless menu startup returned exit 0, zero errors/warnings; it did not exercise interaction paths. Josh manually confirmed Adventure, Tower and Crypt entry, Resume, discard/return, preserved menu framing and fresh re-entry. Adventure entry Cancel was also confirmed. These manual checks do not constitute full regression, resize, accessibility or rapid-input testing.
+
+Read-only Git review: local main at 6bbdc63 (M8), staging area empty, five tracked modified files and fourteen untracked files. No fresh remote check was performed. The tracked diff does not include untracked menu file contents; both menu scripts were subsequently read, but the broader review remains incomplete. The batched scene/documentation/Adventure-diff inspection was truncated before the Adventure diff was visible. No staging, commit or push occurred in this slice.
+
+Remaining M9 work includes living presentation, coordinated music, functional supporting panels, basic settings and agreed save/load. Panorama quality/access-route issues remain. Next: finish the outstanding diff review and agree the next narrowly scoped implementation slice; do not mark M9 complete or promote the preview to the project main scene without approval.

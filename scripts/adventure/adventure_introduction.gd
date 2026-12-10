@@ -9,10 +9,15 @@ const ROCK_COLOR: Color = Color(0.24, 0.25, 0.25)
 const WOOD_COLOR: Color = Color(0.29, 0.20, 0.12)
 
 
+@export var background_preview: bool = false
+
+
 func _ready() -> void:
 	_build_lighting()
 	_build_shore()
 	_build_character()
+	if background_preview:
+		return
 	var player: GridPlayer = PLAYER_SCENE.instantiate() as GridPlayer
 	player.name = "GridPlayer"
 	add_child(player)

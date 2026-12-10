@@ -55,3 +55,18 @@ Plain-language terms, added the first time they appear.
 - **Static function**: a function called directly on a script class, without creating an instance first.
 - **Placeholder geometry**: simple temporary shapes used to verify a scene before final art.
 - **Walkable hub**: a menu presented as a space the player walks through to reach game modes; deferred until after this demo.
+
+## M9 planning terms (2026-12-09)
+
+- **Mode wheel**: rotating menu for selecting Tower/Spire, Crypt or Adventure; separate from the combat action wheel.
+- **Dwell**: leaving a mode focused long enough to activate richer presentation; duration is not yet fixed.
+- **Music stem**: separately controllable layer of a coordinated composition.
+- **Crossfade**: gradually lowering one sound or visual while bringing another forward.
+- **Mod**: player-installed game modification; not an equipment/card modifier. Support and loading rules are not implemented by a menu label.
+- **Folio**: the working fictional codex title The Wayfarer's Folio; name remains proposed.
+- **Reduced motion**: an alternative presentation with less animation while retaining menu functionality.
+
+## M9 composition clarification (2026-12-09)
+
+- **Spatial mode carousel**: invisible three-position ground-plane arrangement for mode selection; Tower/Crypt have 3D representations and Adventure is represented by the world backdrop. Not the visible combat wheel.
+- **Writing reveal**: menu text appears on exposed scroll paper as though being written while the scroll opens; exact effect remains to be designed.

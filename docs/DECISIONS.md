@@ -79,3 +79,19 @@ Running log of project decisions. Newest at the bottom of each section.
 - D-032: Josh replaced the playable Adventure demo requirement with a small walkable fishing introduction. The player can enter and approach a fishing character, but cannot fish or play Adventure combat. Auto-battler, clear-area gate, equipment/gem gameplay, playable fishing, crafting and pet buffs move to post-demo. This intentionally supersedes the original M8 roadmap requirement.
 - D-033: The demo uses only a conventional non-walkable mode-selection main menu. Selecting Adventure will lead to its walkable introduction area. A walkable menu hub and menu-style switching are post-demo. M9 retains transitions, pause, basic settings and save/load; detailed scope remains to be approved after M8 closes.
 - D-034: M8 uses a standalone first-person grid shoreline, reusing the existing GridPlayer/camera without modifying M2 or the main scene. The placeholder character, rod, line and bobbing float introduce fishing visually. No dialogue, catches, rewards, persistence or character identity is established. Geometry and presentation are placeholders.
+
+## M9 polished menu direction (2026-12-09)
+
+- D-035: Josh requests a polished non-walkable three-mode wheel, superseding the assistant's basic-button M9.1 proposal. Tower/Spire and Crypt use sprites; Adventure supplies the background that unblurs into its introduction. Lingering activates dynamic mode artwork/background events. Exact implementation and Tower/Spire display naming remain open.
+- D-036: Mode music forms one composition: Tower angelic operatic vocals and some violin; Crypt piano and violin plucks; Adventure drums. Synchronized-layer blending is the proposed technical approach, not yet implemented.
+- D-037: A secondary scroll panel unfurls left-to-right from the left screen edge and contains Settings, Exit, codex/glossary, Stats, Mods, Quests and Inventory. The Wayfarer's Folio is a proposed codex name, not finalized.
+- D-038: Mods means player-installed game modifications. A menu destination does not authorize or implement executable mod loading, Workshop integration or a complete mod ecosystem. Define demo functionality and safety boundaries separately.
+- D-039: docs/M9-menu-design.md records requirements separately from assistant proposals/open decisions. Pause/settings/save-load remain M9 goals; underlying quest/progression/inventory/mod systems are not implicitly expanded by adding panels. Exact implementation edits, launches, commits and pushes require separate approval.
+
+## M9 composition clarification (2026-12-09)
+
+- D-040: Closed scroll exposes only its left-edge handle; pulling right unfurls paper and reveals options with a writing-like effect. Revealed options glow softly on hover. This supersedes click-only opening as the assumed interaction and the expanded-panel default. Keyboard equivalent remains open.
+- D-041: Mode carousel has no visible wheel. A horizontal circle and inscribed equilateral triangle define three spatial positions only. Tower/Crypt are 3D representations; Adventure occupies the third selection position as the world backdrop. Camera-versus-object rotation remains open. Supersedes the flat visible-ring composition.
+- D-042: Adventure backdrop represents the wider world, not necessarily M8's fishing introduction. Shoreline may remain temporary. Final story/setting/backdrop and mode-entry handoff remain open; a matched transition into the fishing scene is not a requirement.
+
+- D-043 (2026-12-09): User confirms camera/viewer at circle center, modes surrounding them at three 120-degree triangle vertices. Selected mode dominates outward view; partial neighboring representations at screen edges hint rotation. No visible circle/triangle and no attempt to show all three fully. Camera-center correction precedes edge-hint framing; current fixed-camera object rotation remains a study.
