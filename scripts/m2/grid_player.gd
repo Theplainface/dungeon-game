@@ -110,3 +110,7 @@ func _facing_to_yaw(value: Facing) -> float:
 			return deg_to_rad(90.0)
 		_:
 			return 0.0
+
+
+func is_busy() -> bool:
+	return _is_busy

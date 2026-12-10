@@ -8,6 +8,10 @@ const MODE_SCENES: Array[PackedScene] = [
 	preload("res://scenes/spire/spire_prototype.tscn"),
 	preload("res://scenes/debug/crypt_route_debug.tscn")
 ]
+const RunStore = preload("res://scripts/menu/menu_run_save_store.gd")
+var save_path: String = RunStore.DEFAULT_PATH
+var _load_error: AcceptDialog
+var _continue_button: Button
 var _active_mode: ModeHost
 var _mode_layer: CanvasLayer
 const SettingsPanel = preload("res://scripts/menu/menu_settings_panel.gd")
@@ -58,7 +62,7 @@ func _ready() -> void:
 	_mode_label = _text(_canvas, "ADVENTURE / WORLD BACKDROP", Vector2(430.0, 580.0), 28, GOLD)
 	_text(_canvas, "CALIBRATION / Right-click a landmark to center this mode", Vector2(430.0, 94.0), 17, Color.WHITE).hide()
 	_text(_canvas, "Left/Right: turn | Tab or drag: scroll | Enter: select mode | Esc: close", Vector2(340.0, 658.0), 19, Color.WHITE)
-	_text(_canvas, "Prototype progress is not saved | Settings available | No music", Vector2(440.0, 687.0), 15, Color.WHITE)
+	_text(_canvas, "One shared run slot | Save explicitly on return | No autosave", Vector2(440.0, 687.0), 15, Color.WHITE)
 	_paper = Control.new()
 	_paper.position = Vector2(20.0, 155.0)
 	_paper.clip_contents = true
@@ -77,11 +81,21 @@ func _ready() -> void:
 	_rect(_handle, Vector2(8.0, 190.0), Vector2(14.0, 85.0), GOLD)
 	_entry_prompt = ConfirmationDialog.new()
 	_entry_prompt.title = "Enter mode?"
-	_entry_prompt.ok_button_text = "Enter"
+	_entry_prompt.ok_button_text = "New session"
 	_entry_prompt.cancel_button_text = "Cancel"
 	_entry_prompt.confirmed.connect(_enter_mode, CONNECT_DEFERRED)
 	_entry_prompt.exclusive = true
 	add_child(_entry_prompt)
+	_load_error = AcceptDialog.new()
+	_load_error.title = "Could not continue saved run"
+	_load_error.exclusive = true
+	add_child(_load_error)
+	_continue_button = Button.new()
+	_continue_button.text = "Continue saved run (C)"
+	_continue_button.position = Vector2(440.0, 615.0)
+	_continue_button.focus_mode = Control.FOCUS_NONE
+	_continue_button.pressed.connect(_continue_saved_run)
+	_canvas.add_child(_continue_button)
 	_labels[5].focus_mode = Control.FOCUS_ALL
 	_settings = MenuSettings.load_saved()
 	_settings_panel = SettingsPanel.new()
@@ -95,6 +109,8 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _load_error.visible:
+		return
 	if _settings_panel.visible:
 		return
 	if is_instance_valid(_active_mode):
@@ -143,13 +159,16 @@ func _input(event: InputEvent) -> void:
 			return
 		if _dragging or _opening > 0.001 or (_motion != null and _motion.is_running()):
 			return
-		if key.keycode == KEY_RIGHT:
+		if key.keycode == KEY_C:
+			_continue_saved_run()
+			get_viewport().set_input_as_handled()
+		elif key.keycode == KEY_RIGHT:
 			_rotate(1)
 		elif key.keycode == KEY_LEFT:
 			_rotate(-1)
 		elif key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
 			var names: PackedStringArray = ["Adventure", "Tower prototype", "Crypt route prototype"]
-			_entry_prompt.dialog_text = "Enter %s?\n\nThis starts a fresh prototype session. Progress is not saved." % names[_index]
+			_entry_prompt.dialog_text = "Enter %s?\n\nThis starts a fresh session and leaves the shared disk save unchanged. Use Save and return to save progress; there is no autosave." % names[_index]
 			_entry_prompt.popup_centered(Vector2i(460, 180))
 			get_viewport().set_input_as_handled()
 		return
@@ -266,7 +285,7 @@ func _set_scroll_opening(value: float) -> void:
 
 
 func _enter_mode() -> void:
-	if is_instance_valid(_active_mode):
+	if is_instance_valid(_active_mode) or _load_error.visible:
 		return
 	_entry_prompt.hide()
 	_dragging = false
@@ -277,6 +296,8 @@ func _enter_mode() -> void:
 	add_child(_mode_layer)
 	_active_mode = ModeHost.new()
 	_active_mode.mode_scene = MODE_SCENES[_index]
+	_active_mode.save_path = save_path
+	_active_mode.mode_id = MenuRunSaveData.MODE_IDS[_index]
 	_active_mode.return_requested.connect(_return_to_menu, CONNECT_DEFERRED)
 	_mode_layer.add_child(_active_mode)
 
@@ -293,7 +314,7 @@ func _return_to_menu() -> void:
 
 
 func _open_settings() -> void:
-	if is_instance_valid(_active_mode) or _settings_panel.visible or _entry_prompt.visible:
+	if is_instance_valid(_active_mode) or _settings_panel.visible or _entry_prompt.visible or _load_error.visible:
 		return
 	if _opening < 0.999 or _dragging or (_scroll_motion != null and _scroll_motion.is_running()) or (_motion != null and _motion.is_running()):
 		return
@@ -307,3 +328,54 @@ func _on_settings_applied(settings: MenuSettings) -> void:
 func _on_settings_visibility_changed() -> void:
 	if not _settings_panel.visible and not is_instance_valid(_active_mode):
 		_labels[5].grab_focus.call_deferred()
+
+
+func _continue_saved_run() -> void:
+	if is_instance_valid(_active_mode) or _settings_panel.visible or _entry_prompt.visible or _load_error.visible:
+		return
+	if _dragging or _opening > 0.001 or (_motion != null and _motion.is_running()) or (_scroll_motion != null and _scroll_motion.is_running()):
+		return
+	var store: RunStore = RunStore.new(save_path)
+	var read: Dictionary = store.read_slot()
+	if not read["ok"]:
+		_show_load_error(String(read["error"]))
+		return
+	var envelope: Dictionary = read["envelope"]
+	var saved_index: int = MenuRunSaveData.MODE_IDS.find(String(envelope["mode"]))
+	if saved_index < 0 or saved_index >= MODE_SCENES.size():
+		_show_load_error("The saved mode has no available scene.")
+		return
+	var candidate_layer: CanvasLayer = CanvasLayer.new()
+	candidate_layer.layer = 50
+	candidate_layer.hide()
+	add_child(candidate_layer)
+	var candidate: ModeHost = ModeHost.new()
+	candidate.mode_scene = MODE_SCENES[saved_index]
+	candidate.mode_id = MenuRunSaveData.MODE_IDS[saved_index]
+	candidate.save_path = save_path
+	candidate.start_suspended = true
+	candidate_layer.add_child(candidate)
+	var restored: Dictionary = candidate.restore_saved_run(envelope)
+	if not restored["ok"]:
+		candidate_layer.free()
+		_show_load_error(String(restored["error"]))
+		return
+	if not candidate.activate_loaded_run():
+		candidate_layer.free()
+		_show_load_error("The restored session could not be activated.")
+		return
+	# No await: restoration, activation and publication finish before gameplay ticks.
+	candidate.return_requested.connect(_return_to_menu, CONNECT_DEFERRED)
+	_mode_layer = candidate_layer
+	_active_mode = candidate
+	_dragging = false
+	_set_scroll_opening(0.0)
+	_canvas.hide()
+	_mode_layer.show()
+
+
+func _show_load_error(message: String) -> void:
+	_camera.current = true
+	_canvas.show()
+	_load_error.dialog_text = message + "\n\nNo session was opened. The disk save was not changed. You can dismiss this message and start a new session."
+	_load_error.popup_centered(Vector2i(640, 220))

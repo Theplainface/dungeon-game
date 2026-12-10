@@ -71,3 +71,68 @@ func heal(amount: float) -> float:
 	var before: float = hp
 	hp = minf(hp + maxf(amount, 0.0), max_hp())
 	return hp - before
+
+
+func export_run_state() -> Dictionary:
+	var stats: Dictionary = {}
+	for stat_id: StringName in _stats:
+		var stat: StatBlock = _stats[stat_id] as StatBlock
+		stats[String(stat_id)] = stat.export_run_state()
+	return {"hp": hp, "block": block, "stats": stats}
+
+
+func validate_run_state(value: Variant) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if not (value is Dictionary):
+		errors.append("Player state must be a dictionary.")
+		return errors
+	var data: Dictionary = value
+	if data.size() != 3 or not data.has_all(["hp", "block", "stats"]):
+		errors.append("Player state has missing or unexpected fields.")
+		return errors
+	if not StatBlock._save_number(data["hp"]) or not StatBlock._save_number(data["block"]):
+		errors.append("HP and block must be finite numbers.")
+		return errors
+	if float(data["hp"]) < 0.0 or float(data["block"]) < 0.0:
+		errors.append("HP and block must not be negative.")
+	if not (data["stats"] is Dictionary):
+		errors.append("Player stats must be a dictionary.")
+		return errors
+	var stats: Dictionary = data["stats"]
+	if stats.size() != _stats.size():
+		errors.append("Player stat set does not match.")
+	for key: Variant in stats:
+		if not (key is String):
+			errors.append("Player stat IDs must be strings.")
+			continue
+		var stat_id: StringName = StringName(key)
+		if not _stats.has(stat_id):
+			errors.append("Unknown player stat.")
+			continue
+		var original: StatBlock = _stats[stat_id] as StatBlock
+		var candidate: StatBlock = StatBlock.new(original.definition)
+		if not candidate.restore_run_state(stats[key]):
+			errors.append("Invalid player stat state.")
+		elif stat_id == &"max_hp" and (candidate.get_value() <= 0.0 or float(data["hp"]) > candidate.get_value()):
+			errors.append("HP is inconsistent with restored maximum HP.")
+		elif stat_id == &"speed" and candidate.get_value() <= 0.0:
+			errors.append("Player speed must be positive.")
+	return errors
+
+
+func restore_run_state(value: Variant) -> bool:
+	if not validate_run_state(value).is_empty():
+		return false
+	var data: Dictionary = value
+	var restored: Dictionary = {}
+	var stats: Dictionary = data["stats"]
+	for stat_id: StringName in _stats:
+		var original: StatBlock = _stats[stat_id] as StatBlock
+		var candidate: StatBlock = StatBlock.new(original.definition)
+		if not candidate.restore_run_state(stats[String(stat_id)]):
+			return false
+		restored[stat_id] = candidate
+	_stats = restored
+	hp = float(data["hp"])
+	block = float(data["block"])
+	return true

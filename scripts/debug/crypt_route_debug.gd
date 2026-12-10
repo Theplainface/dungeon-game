@@ -116,3 +116,22 @@ func _draw_connections() -> void:
 		var endpoint: Vector2 = _buttons[index].position + Vector2(_buttons[index].size.x * 0.5, 0.0)
 		var color: Color = Color(0.5, 1.0, 0.6) if selected == index else Color(0.5, 0.5, 0.55)
 		_graph.draw_line(origin, endpoint, color, 3.0, true)
+
+
+func can_save_run() -> bool:
+	return is_node_ready() and _session.can_save_run()
+
+
+func export_run_state() -> Dictionary:
+	return _session.export_run_state() if can_save_run() else {}
+
+
+func validate_run_state(value: Variant) -> PackedStringArray:
+	return _session.validate_run_state(value)
+
+
+func restore_run_state(value: Variant) -> bool:
+	if not is_node_ready() or not _session.restore_run_state(value):
+		return false
+	_seed_input.text = str(_session.get_snapshot()["seed"])
+	return true

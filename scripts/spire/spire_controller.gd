@@ -160,3 +160,81 @@ func _refresh_hud() -> void:
 	_loot_label.text = "Loot results: " + (", ".join(names) if not names.is_empty() else "none")
 	_checkpoint_button.disabled = _transitioning or not _run.checkpoint_active or _run.combat != null or _run.defeated
 	_restart_button.disabled = _transitioning or _run.combat != null
+
+
+func can_save_run() -> bool:
+	if not is_inside_tree() or _transitioning or not _run.can_save_run():
+		return false
+	if not is_instance_valid(_room) or is_instance_valid(_combat_panel):
+		return false
+	var grid_player: GridPlayer = _room.get_node_or_null("GridPlayer") as GridPlayer
+	return grid_player != null and not grid_player.is_busy() and grid_player.cell == _run.position
+
+
+func export_run_state() -> Dictionary:
+	if not can_save_run():
+		return {}
+	var grid_player: GridPlayer = _room.get_node("GridPlayer") as GridPlayer
+	return {"run": _run.export_run_state(), "facing": int(grid_player.facing)}
+
+
+func validate_run_state(value: Variant) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if not (value is Dictionary):
+		errors.append("Tower controller state must be a dictionary.")
+		return errors
+	var data: Dictionary = value
+	if data.size() != 2 or not data.has_all(["run", "facing"]):
+		errors.append("Tower controller state has missing or unexpected fields.")
+		return errors
+	var facing_value: Variant = data["facing"]
+	if not (facing_value is int or facing_value is float):
+		errors.append("Tower facing must be an integer.")
+	else:
+		var number: float = float(facing_value)
+		if not is_finite(number) or number != floorf(number) or number < 0.0 or number >= GridPlayer.FACING_COUNT:
+			errors.append("Tower facing is invalid.")
+	errors.append_array(_run.validate_run_state(_registry, data["run"]))
+	return errors
+
+
+func restore_run_state(value: Variant) -> bool:
+	if not can_save_run() or not validate_run_state(value).is_empty():
+		return false
+	var data: Dictionary = value
+	var candidate: SpireRun = SpireRun.new()
+	if not candidate.restore_run_state(_registry, data["run"]):
+		return false
+	var candidate_room: RoomView = ROOM_SCENE.instantiate() as RoomView
+	if candidate_room == null:
+		return false
+	var grid_player: GridPlayer = candidate_room.get_node_or_null("GridPlayer") as GridPlayer
+	if grid_player == null:
+		candidate_room.free()
+		return false
+	candidate_room.floor_data = candidate.get_floor_data()
+	_transitioning = true
+	add_child(candidate_room)
+	candidate_room.set_exploration_enabled(false)
+	grid_player.place(candidate.position, candidate_room.cell_to_world(candidate.position), int(data["facing"]) as GridPlayer.Facing)
+	for cell: Vector2i in candidate.cleared_cells():
+		candidate_room.clear_encounter_marker(cell)
+	if candidate.checkpoint_active:
+		candidate_room.set_teleport_active()
+	var previous_room: RoomView = _room
+	_run = candidate
+	_room = candidate_room
+	var run_data: Dictionary = data["run"]
+	var seed_text: String = run_data["seed"]
+	seed_value = seed_text.to_int()
+	grid_player.stepped.connect(_on_player_stepped)
+	# Refresh the coordinate/facing HUD without triggering encounter movement.
+	grid_player.turned.emit(grid_player.facing)
+	remove_child(previous_room)
+	previous_room.queue_free()
+	_hud.show()
+	_message.text = "Saved defeated run restored. Restart the run to try again." if _run.defeated else "Saved Tower run restored."
+	_transitioning = false
+	_room.set_exploration_enabled(not _run.defeated)
+	_refresh_hud()
+	return true

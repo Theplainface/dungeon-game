@@ -112,3 +112,56 @@ func _segment(node_name: String, start: Vector3, end: Vector3, thickness: float,
 	var direction: Vector3 = end - start
 	var instance: MeshInstance3D = _box(node_name, (start + end) / 2.0, Vector3(thickness, direction.length(), thickness), color)
 	instance.quaternion = Quaternion(Vector3.UP, direction.normalized())
+
+
+func can_save_run() -> bool:
+	var player: GridPlayer = get_node_or_null("GridPlayer") as GridPlayer
+	return not background_preview and player != null and not player.is_busy()
+
+
+func export_run_state() -> Dictionary:
+	if not can_save_run():
+		return {}
+	var player: GridPlayer = get_node("GridPlayer") as GridPlayer
+	return {"cell": [player.cell.x, player.cell.y], "facing": int(player.facing)}
+
+
+static func validate_run_state(value: Variant) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if not (value is Dictionary):
+		errors.append("Adventure state must be a dictionary.")
+		return errors
+	var data: Dictionary = value
+	if data.size() != 2 or not data.has_all(["cell", "facing"]):
+		errors.append("Adventure state has missing or unexpected fields.")
+	var cell_value: Variant = data.get("cell")
+	if not (cell_value is Array):
+		errors.append("Adventure cell must be a two-number array.")
+	elif cell_value.size() != 2:
+		errors.append("Adventure cell must have two coordinates.")
+	elif not _valid_save_integer(cell_value[0], 0, Layout.ROWS[0].length() - 1) or not _valid_save_integer(cell_value[1], 0, Layout.ROWS.size() - 1):
+		errors.append("Adventure cell coordinates are invalid.")
+	elif Layout.is_blocked(Vector2i(int(cell_value[0]), int(cell_value[1]))):
+		errors.append("Adventure cell is not walkable.")
+	if not _valid_save_integer(data.get("facing"), 0, GridPlayer.FACING_COUNT - 1):
+		errors.append("Adventure facing is invalid.")
+	return errors
+
+
+func restore_run_state(value: Variant) -> bool:
+	if not validate_run_state(value).is_empty() or not can_save_run():
+		return false
+	var data: Dictionary = value
+	var coordinates: Array = data["cell"]
+	var cell: Vector2i = Vector2i(int(coordinates[0]), int(coordinates[1]))
+	var facing: GridPlayer.Facing = int(data["facing"]) as GridPlayer.Facing
+	var player: GridPlayer = get_node("GridPlayer") as GridPlayer
+	player.place(cell, Layout.cell_to_world(cell), facing)
+	return true
+
+
+static func _valid_save_integer(value: Variant, minimum: int, maximum: int) -> bool:
+	if not (value is int or value is float):
+		return false
+	var number: float = float(value)
+	return is_finite(number) and number == floorf(number) and number >= minimum and number <= maximum
