@@ -10,6 +10,9 @@ const MODE_SCENES: Array[PackedScene] = [
 ]
 var _active_mode: ModeHost
 var _mode_layer: CanvasLayer
+const SettingsPanel = preload("res://scripts/menu/menu_settings_panel.gd")
+var _settings: MenuSettings
+var _settings_panel: SettingsPanel
 const GOLD: Color = Color(0.85, 0.73, 0.46)
 const INK: Color = Color(0.18, 0.13, 0.08)
 const WIDTH: float = 690.0
@@ -55,7 +58,7 @@ func _ready() -> void:
 	_mode_label = _text(_canvas, "ADVENTURE / WORLD BACKDROP", Vector2(430.0, 580.0), 28, GOLD)
 	_text(_canvas, "CALIBRATION / Right-click a landmark to center this mode", Vector2(430.0, 94.0), 17, Color.WHITE).hide()
 	_text(_canvas, "Left/Right: turn | Tab or drag: scroll | Enter: select mode | Esc: close", Vector2(340.0, 658.0), 19, Color.WHITE)
-	_text(_canvas, "Prototype mode entry | No saving, music or active scroll panels", Vector2(440.0, 687.0), 15, Color.WHITE)
+	_text(_canvas, "Prototype progress is not saved | Settings available | No music", Vector2(440.0, 687.0), 15, Color.WHITE)
 	_paper = Control.new()
 	_paper.position = Vector2(20.0, 155.0)
 	_paper.clip_contents = true
@@ -69,7 +72,7 @@ func _ready() -> void:
 		label.add_theme_constant_override("shadow_offset_y", 0)
 		label.add_theme_constant_override("shadow_outline_size", 5)
 		_labels.append(label)
-	_text(_paper, "* proposed codex name / all entries inactive", Vector2(38.0, 419.0), 15, INK)
+	_text(_paper, "* proposed codex name / Settings active (S); other entries inactive", Vector2(38.0, 419.0), 15, INK)
 	_handle = _rect(_canvas, Vector2(20.0, 143.0), Vector2(30.0, 474.0), Color(0.48, 0.33, 0.16))
 	_rect(_handle, Vector2(8.0, 190.0), Vector2(14.0, 85.0), GOLD)
 	_entry_prompt = ConfirmationDialog.new()
@@ -79,12 +82,21 @@ func _ready() -> void:
 	_entry_prompt.confirmed.connect(_enter_mode, CONNECT_DEFERRED)
 	_entry_prompt.exclusive = true
 	add_child(_entry_prompt)
+	_labels[5].focus_mode = Control.FOCUS_ALL
+	_settings = MenuSettings.load_saved()
+	_settings_panel = SettingsPanel.new()
+	_settings_panel.settings_applied.connect(_on_settings_applied)
+	_settings_panel.visibility_changed.connect(_on_settings_visibility_changed)
+	add_child(_settings_panel)
+	_settings.apply_runtime()
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	_refresh_scroll()
 
 
 func _input(event: InputEvent) -> void:
+	if _settings_panel.visible:
+		return
 	if is_instance_valid(_active_mode):
 		return
 	if _scroll_motion != null and _scroll_motion.is_running():
@@ -112,10 +124,18 @@ func _input(event: InputEvent) -> void:
 			_refresh_scroll()
 			get_viewport().set_input_as_handled()
 			return
+		if key.keycode == KEY_S and _opening >= 0.999 and not _dragging and not (_motion != null and _motion.is_running()):
+			_open_settings()
+			get_viewport().set_input_as_handled()
+			return
 		if key.keycode == KEY_TAB:
 			if _dragging or (_motion != null and _motion.is_running()):
 				return
 			var target_opening: float = 0.0 if _opening > 0.001 else 1.0
+			if _settings.reduced_motion:
+				_set_scroll_opening(target_opening)
+				get_viewport().set_input_as_handled()
+				return
 			_scroll_motion = create_tween()
 			_scroll_motion.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			_scroll_motion.tween_method(_set_scroll_opening, _opening, target_opening, 0.6)
@@ -139,6 +159,10 @@ func _input(event: InputEvent) -> void:
 			_center_landmark(button.position)
 			return
 		if button.button_index == MOUSE_BUTTON_LEFT:
+			if button.pressed and _opening >= 0.999 and not _dragging and _labels[5].visible_characters == _labels[5].text.length() and _labels[5].get_rect().has_point(_paper.get_local_mouse_position()):
+				_open_settings()
+				get_viewport().set_input_as_handled()
+				return
 			if button.pressed and _handle.get_rect().has_point(_canvas.get_local_mouse_position()) and not (_motion != null and _motion.is_running()):
 				_dragging = true
 				_drag_offset = _canvas.get_local_mouse_position().x - _handle.position.x
@@ -162,14 +186,21 @@ func _rotate(direction: int) -> void:
 		target = current - fposmod(current - target, TAU)
 	else:
 		target = current + fposmod(target - current, TAU)
-	_motion.tween_property(_camera, "rotation:y", target, 0.65)
 	var target_pitch: float = deg_to_rad(5.0) if _index == 1 else 0.0
-	_motion.parallel().tween_property(_camera, "rotation:x", target_pitch, 0.65)
+	if _settings.reduced_motion:
+		_motion.kill()
+		_camera.rotation.y = target
+		_camera.rotation.x = target_pitch
+	else:
+		_motion.tween_property(_camera, "rotation:y", target, 0.65)
+		_motion.parallel().tween_property(_camera, "rotation:x", target_pitch, 0.65)
 	var names: PackedStringArray = ["ADVENTURE / WORLD BACKDROP", "TOWER / PANORAMA STUDY", "CRYPT / PANORAMA STUDY"]
 	_mode_label.text = names[_index]
 
 
 func _process(_delta: float) -> void:
+	if _settings_panel.visible:
+		return
 	if is_instance_valid(_active_mode):
 		return
 	if _dragging and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -259,3 +290,20 @@ func _return_to_menu() -> void:
 	_mode_layer = null
 	_camera.current = true
 	_canvas.show()
+
+
+func _open_settings() -> void:
+	if is_instance_valid(_active_mode) or _settings_panel.visible or _entry_prompt.visible:
+		return
+	if _opening < 0.999 or _dragging or (_scroll_motion != null and _scroll_motion.is_running()) or (_motion != null and _motion.is_running()):
+		return
+	_settings_panel.open_with(_settings)
+
+
+func _on_settings_applied(settings: MenuSettings) -> void:
+	_settings = settings
+
+
+func _on_settings_visibility_changed() -> void:
+	if not _settings_panel.visible and not is_instance_valid(_active_mode):
+		_labels[5].grab_focus.call_deferred()
