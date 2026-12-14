@@ -332,3 +332,19 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - D04-BENCHMARK.md manual check rewritten: branch-switch steps, turning embedding off, the preset matrix, then back to main.
 - Test md04_pixel_benchmark_test.gd: 116 checks, 0 failures. The full suite passes locally on Godot 4.7.2. No project settings, main scene, menu, combat or state changes. No new decision IDs.
 - Waiting on Josh: the Q13 result lines from his rig.
+
+## D04 benchmark: Q13 combat pass and blur fixes (2026-12-14, 02:20 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Q13 passes for combat on Josh's rig (RTX 4070, windowed, original art):
+  - 720p ×2: 2791 avg / 902 1% low / 1.39 ms worst
+  - 1080p ×3: 784 / 159 / 13.4 ms (worth one re-run)
+  - 1440p ×4: 3050 / 928 / 1.55 ms
+  - Menu-view numbers are still to collect.
+- Blur: the new verify_d04_pixels.gd proves that the Godot path is a pixel-exact nearest upscale at every preset and at odd letterbox offsets.
+  - Display cause: on Josh's 2560×1440 monitor (100% scale), a 2560×1440 window can't fit with its title bar, and Windows' plain Fullscreen is 1 px short. Both drop the scene to ×3. Preset 3 now uses exclusive fullscreen there, and F11 does too.
+  - The readout shows the real client size, "(asked …)", DPI, scale % and 1:1.
+- Art cause: the AI-derived tones look anti-aliased. The new crisp variant (tools/d04/pixelize.py --crisp → assets/d04/crisp/) uses 20 colours, removes noise, adds a 1 px selective outline on the sprites and stamps the card title on a flat plate. Press C in the benchmark to compare.
+- md04 test: 237 checks, 0 failures. No project settings, main scene, menu, combat or state changes. No new decision IDs.
+- Waiting on Josh: menu-view numbers, a 1440p exclusive fullscreen re-check, original vs crisp preference, and his monitor resolution and Windows scale % confirmed in the readout.

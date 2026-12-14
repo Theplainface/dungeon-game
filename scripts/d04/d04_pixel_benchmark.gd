@@ -6,14 +6,19 @@ extends Control
 ## open it switches the window's content scaling off (the project's canvas_items stretch would
 ## otherwise rescale by a non-whole factor) and restores it when the scene exits.
 ##
-## Keys: Tab view | 1-4 resolution preset (720p/1080p/1440p/4K) | F11 fullscreen | V vsync
-##       Backspace reset stats | P print a copyable result line | Esc quit
+## Keys: Tab view | C original/crisp art | 1-4 resolution preset (720p/1080p/1440p/4K)
+##       F11 fullscreen | V vsync | Backspace reset stats | P print a copyable result line | Esc quit
+## The readout also shows the display path: window size (and the requested size if the OS gave a
+## different one), monitor size, DPI with the matching Windows scale %, and whether the stage is
+## drawn 1:1 (content scaling off, scale factor 1, whole-pixel offset).
 ## Stats ignore a short warm-up after start, view/size/mode changes and resets, so the
 ## startup/shader-compile hitch does not count as "worst".
 
 const BASE_SIZE: Vector2i = Vector2i(640, 360)
 const WARMUP_SEC: float = 2.0
 const MAX_SAMPLES: int = 200000
+const ASSET_DIR: String = "res://assets/d04/"
+const CRISP_DIR: String = "res://assets/d04/crisp/"
 const PRESETS: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)]
 const EMBEDDED_NOTICE: String = "Embedded in editor: F11 and resolution keys unavailable.\nGame tab › ⋮ menu (top-right) › untick \"Embed Game on Next Play\",\nthen run the scene again (F6)."
 
@@ -33,6 +38,10 @@ var _since_label: float = 0.0
 var _vsync_was: int = DisplayServer.VSYNC_ENABLED
 var _vsync_off: bool = false
 var _prev_scale_mode: int = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+var _requested: Vector2i = Vector2i.ZERO
+var crisp: bool = false
+## node -> [original texture or SpriteFrames, crisp one, crisp offset]
+var _art: Dictionary = {}
 
 
 static func integer_scale_for(window_size: Vector2i) -> int:
@@ -58,11 +67,34 @@ static func summarize(frame_times: PackedFloat32Array) -> Dictionary:
 		"low1_fps": 1.0 / slow if slow > 0.0 else 0.0, "worst_ms": sorted[n - 1] * 1000.0}
 
 
+## Top-left of the stage in window pixels. Always whole pixels, so the nearest upscale lands
+## every stage pixel on an exact s x s block (no half-pixel seams).
+static func stage_offset(window_size: Vector2i) -> Vector2i:
+	var s: int = integer_scale_for(window_size)
+	return Vector2i((window_size.x - BASE_SIZE.x * s) / 2, (window_size.y - BASE_SIZE.y * s) / 2)
+
+
+## Path of the crisp variant of an asset ("" if it isn't an assets/d04 texture).
+static func crisp_path(path: String) -> String:
+	if not path.begins_with(ASSET_DIR) or path.begins_with(CRISP_DIR):
+		return ""
+	return CRISP_DIR + path.trim_prefix(ASSET_DIR)
+
+
+## Windows display scale (100/125/150/...) implied by a monitor DPI (96 dpi = 100%).
+static func scale_percent_for_dpi(dpi: int) -> int:
+	return int(roundf(dpi * 100.0 / 96.0 / 25.0) * 25.0) if dpi > 0 else 100
+
+
+const TITLE_BAR_ALLOWANCE: int = 48
+
+
 ## What a resolution preset key should do: "embedded", "windowed", "fullscreen" or "too_big".
 static func plan_preset(target: Vector2i, screen: Vector2i, usable: Vector2i, embedded: bool) -> String:
 	if embedded:
 		return "embedded"
-	if target.x <= usable.x and target.y <= usable.y:
+	# Leave room for the title bar: the preset sets the client area, the frame comes on top.
+	if target.x <= usable.x and target.y + TITLE_BAR_ALLOWANCE <= usable.y:
 		return "windowed"
 	if target == screen:
 		return "fullscreen"
@@ -79,6 +111,7 @@ func _ready() -> void:
 	if is_embedded():
 		notice = EMBEDDED_NOTICE
 	get_viewport().size_changed.connect(_on_size_changed)
+	_collect_art(_stage)
 	_relayout()
 
 
@@ -127,7 +160,7 @@ func _relayout() -> void:
 	var win: Vector2i = Vector2i(get_viewport_rect().size)
 	var s: int = integer_scale_for(win)
 	_container.scale = Vector2(s, s)
-	_container.position = Vector2((win - BASE_SIZE * s) / 2)
+	_container.position = Vector2(stage_offset(win))
 	_readout.add_theme_font_size_override("font_size", maxi(16, 6 * s))
 
 
@@ -137,14 +170,102 @@ func show_view(menu: bool) -> void:
 	reset_stats()
 
 
+func _collect_art(n: Node) -> void:
+	for c: Node in n.get_children():
+		_collect_art(c)
+	var sp: Sprite2D = n as Sprite2D
+	if sp != null and sp.texture != null:
+		var cp: String = crisp_path(sp.texture.resource_path)
+		if cp != "" and ResourceLoader.exists(cp):
+			var ct: Texture2D = load(cp)
+			_art[n] = [sp.texture, ct, -Vector2((ct.get_size() - sp.texture.get_size()) / 2.0).round()]
+	var an: AnimatedSprite2D = n as AnimatedSprite2D
+	if an != null and an.sprite_frames != null:
+		var sf: SpriteFrames = an.sprite_frames.duplicate()
+		var off: Vector2 = Vector2.ZERO
+		var ok: bool = true
+		for anim: StringName in sf.get_animation_names():
+			for i: int in sf.get_frame_count(anim):
+				var t: Texture2D = sf.get_frame_texture(anim, i)
+				var cp: String = crisp_path(t.resource_path)
+				if cp == "" or not ResourceLoader.exists(cp):
+					ok = false
+					continue
+				var ct: Texture2D = load(cp)
+				off = -Vector2((ct.get_size() - t.get_size()) / 2.0).round()
+				sf.set_frame(anim, i, ct, sf.get_frame_duration(anim, i))
+		if ok:
+			_art[n] = [an.sprite_frames, sf, off]
+
+
+func crisp_node_count() -> int:
+	return _art.size()
+
+
+func set_crisp(on: bool) -> void:
+	crisp = on
+	for n: Node in _art:
+		var e: Array = _art[n]
+		if n is Sprite2D:
+			(n as Sprite2D).texture = e[1] if on else e[0]
+			(n as Sprite2D).offset = e[2] if on else Vector2.ZERO
+		elif n is AnimatedSprite2D:
+			var an: AnimatedSprite2D = n
+			var frame: int = an.frame
+			an.sprite_frames = e[1] if on else e[0]
+			an.offset = e[2] if on else Vector2.ZERO
+			an.play("idle")
+			an.frame = frame
+	reset_stats()
+
+
+## Display-path facts for the readout and the P line.
+func display_info() -> Dictionary:
+	var win: Vector2i = Vector2i(get_viewport_rect().size)
+	var w: Window = get_window()
+	var has: bool = _has_window()
+	var dpi: int = DisplayServer.screen_get_dpi() if has else 96
+	var one_to_one: bool = w.content_scale_mode == Window.CONTENT_SCALE_MODE_DISABLED \
+		and is_equal_approx(w.content_scale_factor, 1.0) and _container.position == Vector2(stage_offset(win)) \
+		and (not has or is_embedded() or DisplayServer.window_get_size() == win)
+	return {"window": win, "requested": _requested, "screen": DisplayServer.screen_get_size() if has else Vector2i.ZERO,
+		"dpi": dpi, "scale_pct": scale_percent_for_dpi(dpi), "os_scale": DisplayServer.screen_get_scale() if has else 1.0,
+		"hidpi": bool(ProjectSettings.get_setting("display/window/dpi/allow_hidpi", true)), "one_to_one": one_to_one}
+
+
+## Exclusive fullscreen: on Windows, plain "Fullscreen" leaves a 1 px line at the bottom of the
+## screen (2560x1439 on a 1440p monitor), which would drop the whole-number scale from x4 to x3.
+const FULLSCREEN_MODE: int = DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+static func is_fullscreen_mode(mode: int) -> bool:
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+func mode_name() -> String:
+	if is_embedded():
+		return "embedded"
+	if not _has_window():
+		return "windowed"
+	match DisplayServer.window_get_mode():
+		DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+			return "exclusive fullscreen"
+		DisplayServer.WINDOW_MODE_FULLSCREEN:
+			return "fullscreen"
+		DisplayServer.WINDOW_MODE_MAXIMIZED:
+			return "maximized"
+	return "windowed"
+
+
 func toggle_fullscreen() -> void:
 	if is_embedded():
 		notice = EMBEDDED_NOTICE
 		return
 	if not _has_window():
 		return
-	var fs: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	var fs: bool = is_fullscreen_mode(DisplayServer.window_get_mode())
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else FULLSCREEN_MODE)
+	_requested = Vector2i.ZERO
 	notice = ""
 	reset_stats()
 
@@ -154,20 +275,22 @@ func apply_preset(index: int) -> String:
 	var screen: Vector2i = DisplayServer.screen_get_size() if _has_window() else Vector2i.ZERO
 	var usable: Vector2i = DisplayServer.screen_get_usable_rect().size if _has_window() else Vector2i.ZERO
 	var plan: String = plan_preset(target, screen, usable, is_embedded())
+	_requested = target if plan == "windowed" or plan == "fullscreen" else Vector2i.ZERO
 	match plan:
 		"embedded":
 			notice = EMBEDDED_NOTICE
 		"windowed":
 			if _has_window():
-				if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
-					DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-				DisplayServer.window_set_size(target)
-				DisplayServer.window_set_position(DisplayServer.screen_get_position() + (screen - target) / 2)
+				var w: Window = get_window()
+				if w.mode != Window.MODE_WINDOWED:
+					w.mode = Window.MODE_WINDOWED
+				w.size = target
+				w.position = DisplayServer.screen_get_position() + (screen - target) / 2
 			notice = ""
 		"fullscreen":
 			if _has_window():
-				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-			notice = "%dx%d is this monitor's full size, so it uses fullscreen." % [target.x, target.y]
+				DisplayServer.window_set_mode(FULLSCREEN_MODE)
+			notice = "%dx%d is this monitor's full size, so it uses exclusive fullscreen\n(a window that big can't fit with a title bar and taskbar)." % [target.x, target.y]
 		"too_big":
 			notice = "%dx%d does not fit this monitor (%dx%d).\nTest it on a larger monitor, or skip it." % [target.x, target.y, screen.x, screen.y]
 	reset_stats()
@@ -177,12 +300,12 @@ func apply_preset(index: int) -> String:
 func result_line() -> String:
 	var st: Dictionary = summarize(_samples)
 	var win: Vector2i = Vector2i(get_viewport_rect().size)
-	var mode: String = "fullscreen" if _has_window() and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else "windowed"
-	if is_embedded():
-		mode = "embedded"
-	return "D04 bench | view %s | %dx%d %s | scale x%d | vsync %s | avg %.0f fps | 1%% low %.0f fps | worst %.2f ms | %.0f s, %d frames" % [
-		"menu" if _menu.visible else "combat", win.x, win.y, mode, integer_scale_for(win),
-		"off" if _vsync_off else "on", st.avg_fps, st.low1_fps, st.worst_ms, st.seconds, st.samples]
+	var mode: String = mode_name()
+	var d: Dictionary = display_info()
+	return "D04 bench | view %s | art %s | %dx%d %s | scale x%d | vsync %s | avg %.0f fps | 1%% low %.0f fps | worst %.2f ms | %.0f s, %d frames | screen %dx%d, %d dpi (~%d%%), 1:1 %s" % [
+		"menu" if _menu.visible else "combat", "crisp" if crisp else "original", win.x, win.y, mode, integer_scale_for(win),
+		"off" if _vsync_off else "on", st.avg_fps, st.low1_fps, st.worst_ms, st.seconds, st.samples,
+		d.screen.x, d.screen.y, d.dpi, d.scale_pct, "yes" if d.one_to_one else "NO"]
 
 
 func print_result() -> String:
@@ -203,6 +326,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			show_view(not _menu.visible)
 		KEY_V:
 			_set_vsync_off(not _vsync_off)
+		KEY_C:
+			set_crisp(not crisp)
 		KEY_F11:
 			toggle_fullscreen()
 		KEY_1, KEY_2, KEY_3, KEY_4:
@@ -237,10 +362,16 @@ func _process(delta: float) -> void:
 	else:
 		stats = "FPS %d   avg %.0f   1%% low %.0f   worst %.2f ms   (%.0f s)" % [
 			Engine.get_frames_per_second(), st.avg_fps, st.low1_fps, st.worst_ms, st.seconds]
+	var d: Dictionary = display_info()
+	var got: String = "client %dx%d %s" % [win.x, win.y, mode_name()]
+	if d.requested != Vector2i.ZERO and d.requested != win:
+		got = "client %dx%d %s (asked %dx%d)" % [win.x, win.y, mode_name(), d.requested.x, d.requested.y]
 	var lines: PackedStringArray = [stats,
-		"window %dx%d   scale x%d   vsync %s   view %s" % [win.x, win.y, integer_scale_for(win),
-			"off" if _vsync_off else "on", "menu" if _menu.visible else "combat"],
-		"Tab view   1-4 720p/1080p/1440p/4K   F11 fullscreen",
+		"%s   scale x%d   vsync %s   view %s   art %s" % [got, integer_scale_for(win),
+			"off" if _vsync_off else "on", "menu" if _menu.visible else "combat", "crisp" if crisp else "original"],
+		"screen %dx%d   %d dpi (~%d%% Windows scale)   1:1 %s" % [d.screen.x, d.screen.y, d.dpi, d.scale_pct,
+			"yes" if d.one_to_one else "NO"],
+		"Tab view   C art   1-4 720p/1080p/1440p/4K   F11 fullscreen",
 		"V vsync   Backspace reset stats   P print line   Esc quit"]
 	if notice != "":
 		lines.append(notice)
