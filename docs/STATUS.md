@@ -323,3 +323,12 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Josh ran the D03 manual check on branch d03/inventory: all functions work. D-063–D-071 are decided; the seven open-question defaults stand unless he overrides them.
 - D04 (PR #8): Q13 passes for combat on Josh's rig (2560×1440 monitor, 100% scale). Blur traced to Windows fullscreen 1-px gap and an unfittable 1440p window; fixed with exclusive fullscreen. Crisp art variant awaiting Josh's comparison; menu-view FPS still to collect.
 - Next decision ID: D-072. Next milestones: D05 (Tower loop) and D06 (Crypt gauntlet) once D04 representative assets settle.
+## D04 benchmark fixes (2026-12-14, 01:35 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh's first run of the PR #7 benchmark: 1510 FPS average at 1152×648 ×1 (embedded in the editor's Game tab, D3D12 Forward+, RTX 4070). The 141 ms worst was the startup hitch. F11 failed because embedded games can only be windowed.
+- Branch `d04/benchmark-fixes`: the benchmark now detects embedding (`Engine.is_embedded_in_editor()`) and shows how to untick "Embed Game on Next Play" instead of trying fullscreen. It adds a 2 s warm-up, a Backspace reset, a 1% low, keys 1–4 for the 720p/1080p/1440p/4K window presets, and P to print and copy a one-line result.
+- D04-BENCHMARK.md manual check rewritten: branch-switch steps, turning embedding off, the preset matrix, then back to main.
+- Test md04_pixel_benchmark_test.gd: 116 checks, 0 failures. The full suite passes locally on Godot 4.7.2. No project settings, main scene, menu, combat or state changes. No new decision IDs.
+- Waiting on Josh: the Q13 result lines from his rig.

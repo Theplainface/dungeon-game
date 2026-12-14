@@ -83,10 +83,80 @@ func _run() -> void:
 			_check(seen.has(hex), "menu particles include #" + hex)
 		bench.show_view(true)
 		_check(menu.visible and not bench.get_node("StageContainer/Stage/CombatView").visible, "Tab view switch shows menu")
+	await _check_stats_and_keys(bench, script)
 	bench.queue_free()
 	await process_frame
 	_check(root.content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS, "window content scaling restored on exit")
 	_finish()
+
+
+func _key(bench: Node, code: Key) -> void:
+	var ev: InputEventKey = InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = true
+	bench._unhandled_input(ev)
+
+
+func _check_stats_and_keys(bench: Node, script: GDScript) -> void:
+	# Presets for the Q13 matrix.
+	_check(script.PRESETS == [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160)], "presets are 720p/1080p/1440p/4K")
+	# Stats on synthetic data: 990 frames at 1 ms, 10 frames at 10 ms.
+	var times: PackedFloat32Array = PackedFloat32Array()
+	for i: int in 990:
+		times.append(0.001)
+	for i: int in 10:
+		times.append(0.010)
+	var st: Dictionary = script.summarize(times)
+	_check(st.samples == 1000, "summarize counts frames")
+	_check(absf(st.seconds - 1.09) < 0.001, "summarize totals time")
+	_check(absf(st.avg_fps - 1000.0 / 1.09) < 0.5, "avg fps = frames / time")
+	_check(absf(st.low1_fps - 100.0) < 0.5, "1% low = average of slowest 1% (10 ms -> 100 fps)")
+	_check(absf(st.worst_ms - 10.0) < 0.01, "worst ms is the slowest frame")
+	_check(script.summarize(PackedFloat32Array()).samples == 0, "summarize handles no data")
+	var tiny: Dictionary = script.summarize(PackedFloat32Array([0.002, 0.004]))
+	_check(absf(tiny.low1_fps - 250.0) < 0.5, "1% low uses at least one frame")
+	# Preset planning.
+	var s1440: Vector2i = Vector2i(2560, 1440)
+	var u1440: Vector2i = Vector2i(2560, 1392)
+	_check(script.plan_preset(Vector2i(1920, 1080), s1440, u1440, false) == "windowed", "1080p fits a 1440p monitor windowed")
+	_check(script.plan_preset(s1440, s1440, u1440, false) == "fullscreen", "monitor-sized preset uses fullscreen")
+	_check(script.plan_preset(Vector2i(3840, 2160), s1440, u1440, false) == "too_big", "4K on a 1440p monitor is reported")
+	_check(script.plan_preset(Vector2i(1280, 720), s1440, u1440, true) == "embedded", "embedded game cannot resize")
+	# Warm-up excludes early frames; Backspace resets.
+	bench.reset_stats()
+	_check(bench.in_warmup() and bench.sample_count() == 0, "reset starts a warm-up")
+	bench._process(0.5)
+	_check(bench.sample_count() == 0, "frames during warm-up are not sampled")
+	bench._process(2.0)
+	bench._process(0.01)
+	bench._process(0.01)
+	_check(not bench.in_warmup() and bench.sample_count() == 2, "frames after warm-up are sampled")
+	_key(bench, KEY_BACKSPACE)
+	_check(bench.sample_count() == 0 and bench.in_warmup(), "Backspace resets stats")
+	# Embedded: F11 and presets show a notice instead of touching the window.
+	bench.embedded_override = 1
+	bench.notice = ""
+	var mode_before: int = DisplayServer.window_get_mode()
+	_key(bench, KEY_F11)
+	_check(bench.notice.begins_with("Embedded in editor") and bench.notice.contains("Embed Game on Next Play"), "embedded F11 shows the how-to notice")
+	_check(DisplayServer.window_get_mode() == mode_before, "embedded F11 leaves the window mode alone")
+	bench.notice = ""
+	_key(bench, KEY_2)
+	_check(bench.notice.begins_with("Embedded in editor"), "embedded preset key shows the notice")
+	bench.embedded_override = 0
+	_check(bench.apply_preset(0) != "embedded", "not embedded: preset is attempted")
+	# P line.
+	bench.reset_stats()
+	bench._process(3.0)
+	for i: int in 100:
+		bench._process(0.004)
+	var line: String = bench.print_result()
+	_check(line.begins_with("D04 bench | view "), "P line has a fixed prefix")
+	for part: String in ["fps | 1% low ", "| worst ", "| scale x", "| vsync ", "100 frames"]:
+		_check(line.contains(part), "P line contains '%s'" % part)
+	_check(line.contains("avg 250 fps"), "P line reports avg fps")
+	_check(bench.notice.contains("Output"), "P confirms in the readout")
 
 
 func _check_palette() -> void:
