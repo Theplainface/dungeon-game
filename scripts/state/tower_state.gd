@@ -6,18 +6,30 @@ extends RefCounted
 ##
 ## Shuffle (clean exit, death, abandon; Q04a): floors above checkpoint_floor get new
 ## layout seeds and lose reveal/clear progress; player returns to the checkpoint
-## (home base when checkpoint_floor == 0); HP resets to full; inventory is untouched.
-## Profile (cards/relics) lives in profile.json and is never touched by a shuffle.
+## (home base when checkpoint_floor == 0); HP resets to full.
+## Item loss depends on the end reason (END_RULES, D-052): death drops every item
+## picked up during the current run and costs entry items durability; quit keeps all.
+## Profile (cards/relics) lives in profile.json and is never touched by any end path.
 
 const Envelope = preload("res://scripts/state/state_envelope.gd")
 const Inventory = preload("res://scripts/state/inventory_state.gd")
+const Strip = preload("res://scripts/state/consumable_strip_state.gd")
 const FLOOR_COUNT: int = 10
 const BOSS_FLOOR: int = 10
 const GENERATION_VERSION: int = 1
 const HOME_ROOM: String = "home_base"
 const TELEPORTER_ROOM: String = "teleporter"
 const END_REASONS: PackedStringArray = ["quit", "death", "abandon"]
-const KEYS: Array = ["tower_seed", "commit", "generation_version", "shuffle_epoch", "checkpoint_floor", "boss_defeated", "location", "floors", "player", "inventory"]
+## Durability lost by every kept item on death, as a fraction of its max.
+## Placeholder 50%: balance TBD (D-052).
+const DEATH_DURABILITY_PENALTY_FRACTION: float = 0.5
+## Josh-directed for death. Abandon = death and quit = keep all are proposed defaults.
+const END_RULES: Dictionary = {
+	"death": {"drop_run_pickups": true, "durability_penalty": true},
+	"abandon": {"drop_run_pickups": true, "durability_penalty": true},
+	"quit": {"drop_run_pickups": false, "durability_penalty": false},
+}
+const KEYS: Array = ["tower_seed", "commit", "generation_version", "shuffle_epoch", "checkpoint_floor", "boss_defeated", "location", "floors", "player", "inventory", "consumables"]
 
 var tower_seed: String = "0"
 ## Incremented by the coordinator on every tower.json write (new run, checkpoint,
@@ -33,6 +45,7 @@ var floors: Array[Dictionary] = []
 var hp: int = 60
 var max_hp: int = 60
 var inventory: RefCounted = Inventory.new()
+var consumables: RefCounted = Strip.new()
 
 
 static func new_run(seed_text: String, starting_max_hp: int = 60) -> RefCounted:
@@ -51,6 +64,24 @@ static func derive_layout_seed(seed_text: String, epoch: int, floor_index: int) 
 
 static func _fresh_floor(seed_text: String, epoch: int, floor_index: int) -> Dictionary:
 	return {"floor_index": floor_index, "layout_seed": derive_layout_seed(seed_text, epoch, floor_index), "revealed_rooms": [], "cleared_encounters": []}
+
+
+## The current climb. Changes at every shuffle, so items picked up before the last
+## clean end count as "entered with" items from then on.
+func current_run_id() -> String:
+	return "tower:%s:%d" % [tower_seed, shuffle_epoch]
+
+
+func pick_up_item(instance_id: String, item_id: String, cell: Vector2i, size: Vector2i = Vector2i.ONE, max_durability: int = Inventory.DEFAULT_MAX_DURABILITY) -> bool:
+	if consumables.instance_ids().has(instance_id):
+		return false
+	return inventory.place(instance_id, item_id, cell, size, current_run_id(), int(location["floor_index"]), max_durability)
+
+
+func pick_up_consumable(slot: int, instance_id: String, item_id: String) -> bool:
+	if inventory.has_instance(instance_id):
+		return false
+	return consumables.set_slot(slot, instance_id, item_id, current_run_id(), int(location["floor_index"]))
 
 
 func floor_identity(floor_index: int) -> Dictionary:
@@ -102,6 +133,12 @@ func shuffle() -> void:
 func end_session(reason: String) -> bool:
 	if not END_REASONS.has(reason):
 		return false
+	var rule: Dictionary = END_RULES[reason]
+	if rule["drop_run_pickups"]:
+		inventory.remove_pickups(current_run_id())
+		consumables.remove_pickups(current_run_id())
+	if rule["durability_penalty"]:
+		inventory.apply_durability_penalty(DEATH_DURABILITY_PENALTY_FRACTION)
 	shuffle()
 	return true
 
@@ -123,6 +160,7 @@ func to_dict() -> Dictionary:
 		"floors": floors.duplicate(true),
 		"player": {"hp": hp, "max_hp": max_hp},
 		"inventory": inventory.to_dict(),
+		"consumables": consumables.to_dict(),
 	}
 
 
@@ -154,7 +192,22 @@ static func validate(value: Variant) -> PackedStringArray:
 				errors.append("Floor %d identity malformed." % (index + 1))
 	errors.append_array(validate_player(value["player"]))
 	errors.append_array(Inventory.validate(value["inventory"]))
+	errors.append_array(Strip.validate(value["consumables"]))
+	errors.append_array(validate_unique_instances(value["inventory"], value["consumables"]))
 	return errors
+
+
+## Grid and strip are separate records but share one instance-id space.
+static func validate_unique_instances(grid_value: Variant, strip_value: Variant) -> PackedStringArray:
+	if not Inventory.validate(grid_value).is_empty() or not Strip.validate(strip_value).is_empty():
+		return PackedStringArray()
+	var ids: Dictionary = {}
+	for placement: Dictionary in grid_value["grid"]:
+		ids[placement["instance_id"]] = true
+	for slot: Variant in strip_value["slots"]:
+		if slot != null and ids.has(slot["instance_id"]):
+			return PackedStringArray(["Item instance id used in both grid and consumable strip."])
+	return PackedStringArray()
 
 
 static func validate_player(value: Variant) -> PackedStringArray:
@@ -193,4 +246,5 @@ static func from_dict(value: Variant) -> RefCounted:
 	state.hp = int(value["player"]["hp"])
 	state.max_hp = int(value["player"]["max_hp"])
 	state.inventory = Inventory.from_dict(value["inventory"])
+	state.consumables = Strip.from_dict(value["consumables"])
 	return state

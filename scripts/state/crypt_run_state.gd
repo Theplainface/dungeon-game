@@ -7,10 +7,11 @@ extends RefCounted
 const Envelope = preload("res://scripts/state/state_envelope.gd")
 const Inventory = preload("res://scripts/state/inventory_state.gd")
 const Tower = preload("res://scripts/state/tower_state.gd")
+const Strip = preload("res://scripts/state/consumable_strip_state.gd")
 const FLOOR_COUNT: int = 10
 const GENERATION_VERSION: int = 1
 const STATUSES: PackedStringArray = ["active", "ended"]
-const KEYS: Array = ["run_seed", "generation_version", "status", "floor_index", "room_id", "route", "entry_collection", "player", "inventory"]
+const KEYS: Array = ["run_seed", "generation_version", "status", "floor_index", "room_id", "route", "entry_collection", "player", "inventory", "consumables"]
 
 var run_seed: String = "0"
 var generation_version: int = GENERATION_VERSION
@@ -23,9 +24,11 @@ var entry_collection: Dictionary = {"cards": [], "relics": []}
 var hp: int = 60
 var max_hp: int = 60
 var inventory: RefCounted = Inventory.new()
+var consumables: RefCounted = Strip.new()
 
 
-## Fresh run: temporary state starts empty; only the profile collection carries in.
+## Fresh run: inventory and consumable strip start empty (confirmed by Josh); only
+## the profile's cards/relics carry in. Nothing from the Tower inventory comes along.
 static func new_run(seed_text: String, profile: RefCounted, starting_max_hp: int = 60) -> RefCounted:
 	var state = load("res://scripts/state/crypt_run_state.gd").new()
 	state.run_seed = seed_text
@@ -39,6 +42,22 @@ static func new_run(seed_text: String, profile: RefCounted, starting_max_hp: int
 ## generator folds in to pick the next fork).
 func floor_identity() -> Dictionary:
 	return {"run_seed": run_seed, "floor_index": floor_index, "generation_version": generation_version, "route_length": route.size()}
+
+
+func current_run_id() -> String:
+	return "crypt:%s" % run_seed
+
+
+func pick_up_item(instance_id: String, item_id: String, cell: Vector2i, size: Vector2i = Vector2i.ONE) -> bool:
+	if consumables.instance_ids().has(instance_id):
+		return false
+	return inventory.place(instance_id, item_id, cell, size, current_run_id(), floor_index)
+
+
+func pick_up_consumable(slot: int, instance_id: String, item_id: String) -> bool:
+	if inventory.has_instance(instance_id):
+		return false
+	return consumables.set_slot(slot, instance_id, item_id, current_run_id(), floor_index)
 
 
 func choose_fork(choice_index: int) -> void:
@@ -64,6 +83,7 @@ func to_dict() -> Dictionary:
 		"entry_collection": entry_collection.duplicate(true),
 		"player": {"hp": hp, "max_hp": max_hp},
 		"inventory": inventory.to_dict(),
+		"consumables": consumables.to_dict(),
 	}
 
 
@@ -94,6 +114,8 @@ static func validate(value: Variant) -> PackedStringArray:
 		errors.append("Crypt entry collection malformed.")
 	errors.append_array(Tower.validate_player(value["player"]))
 	errors.append_array(Inventory.validate(value["inventory"]))
+	errors.append_array(Strip.validate(value["consumables"]))
+	errors.append_array(Tower.validate_unique_instances(value["inventory"], value["consumables"]))
 	return errors
 
 
@@ -112,4 +134,5 @@ static func from_dict(value: Variant) -> RefCounted:
 	state.hp = int(value["player"]["hp"])
 	state.max_hp = int(value["player"]["max_hp"])
 	state.inventory = Inventory.from_dict(value["inventory"])
+	state.consumables = Strip.from_dict(value["consumables"])
 	return state

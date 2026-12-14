@@ -239,3 +239,15 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Decisions D-046–D-051 are proposed, pending Josh's D01 acceptance. Nothing is wired into the menu or modes; M9 saves are unchanged. menu_preview.gd and the main scene are untouched.
 - Open questions for Josh: are the consumable slots inside or beside the grid; is "death keeps all items" intended; does a Crypt run start with an empty inventory; is there one Crypt run at a time.
 - Next decision ID: D-052.
+
+## D01 updated with Josh's answers (2026-12-14, 01:30 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh answered the four D01 questions. PR #5 (branch `d01/state-contracts`) is updated, not merged.
+- D-053 (Josh-directed): consumables are a separate 3-slot record (scripts/state/consumable_strip_state.gd), shown as a bottom-left HUD strip. They are no longer part of the 8 × 9 grid record.
+- D-052: on Tower death, run pickups are dropped from the grid and strip, and entered-with items lose durability (placeholder 50% of max, balance TBD). This amends D00 Q04a for death (Josh-directed). Items now carry an origin `{run_id, floor_index}` and live durability. Proposed defaults: abandon = death; save and quit keeps everything; a 0-durability item stays equipped with its bonus disabled.
+- Confirmed: a Crypt run starts with an empty inventory and strip (cards/relics only), and there is one Crypt run at a time. D-050 and D-051 wording updated to match (both still proposed entries in this PR).
+- The D01 test now has 148 checks, 0 failures locally. It adds coverage for the death rule and the separate strip.
+- Still open for Josh: whether quitting mid-floor should also drop pickups; whether the 0-durability rule is right; the penalty value is tuned in D05.
+- Next decision ID: D-054.

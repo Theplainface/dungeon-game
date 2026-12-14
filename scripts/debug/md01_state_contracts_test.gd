@@ -6,6 +6,7 @@ extends SceneTree
 const Envelope = preload("res://scripts/state/state_envelope.gd")
 const Store = preload("res://scripts/state/state_store.gd")
 const Inventory = preload("res://scripts/state/inventory_state.gd")
+const Strip = preload("res://scripts/state/consumable_strip_state.gd")
 const Profile = preload("res://scripts/state/profile_state.gd")
 const Tower = preload("res://scripts/state/tower_state.gd")
 const Crypt = preload("res://scripts/state/crypt_run_state.gd")
@@ -24,10 +25,12 @@ func _initialize() -> void:
 	_wipe(FIXTURE_ROOT)
 	_test_envelope_and_schema()
 	_test_inventory()
+	_test_consumable_strip()
 	_test_profile_grants()
 	_test_crypt_round_trip()
 	_test_tower_checkpoint_and_crash_restore()
 	_test_shuffle_paths()
+	_test_death_rule()
 	_test_new_run_reset()
 	_test_corrupt_fallback()
 	_test_recovery_corruption()
@@ -70,27 +73,57 @@ func _test_envelope_and_schema() -> void:
 
 func _test_inventory() -> void:
 	var inventory = Inventory.new()
-	_check(Inventory.COLUMNS == 8 and Inventory.ROWS == 9 and Inventory.CONSUMABLE_SLOTS == 3, "8 x 9 grid with 3 consumable slots")
+	_check(Inventory.COLUMNS == 8 and Inventory.ROWS == 9, "8 x 9 grid")
+	_check(not inventory.to_dict().has("consumables"), "consumables are not part of the grid record")
 	_check(inventory.place("i1", "rusted_blade", Vector2i(0, 0), Vector2i(1, 3)), "place 1x3 item")
-	_check(inventory.place("i2", "buckler", Vector2i(6, 7), Vector2i(2, 2)), "place at bottom-right corner")
+	_check(inventory.place("i2", "buckler", Vector2i(6, 7), Vector2i(2, 2), "tower:1:0", 3, 40), "place at bottom-right corner with origin")
 	_check(not inventory.place("i3", "buckler", Vector2i(7, 8), Vector2i(2, 2)), "out of bounds rejected")
 	_check(not inventory.place("i4", "ring", Vector2i(0, 2)), "overlap rejected")
 	_check(not inventory.place("i1", "ring", Vector2i(4, 4)), "duplicate instance rejected")
 	_check(inventory.equipped_item_ids() == PackedStringArray(["rusted_blade", "buckler"]), "placed items count as equipped")
-	_check(inventory.set_consumable(0, "c1", "minor_tonic"), "consumable slot 0")
-	_check(inventory.set_consumable(2, "c2", "smoke_vial"), "consumable slot 2")
-	_check(not inventory.set_consumable(0, "c3", "minor_tonic"), "occupied slot rejected")
-	_check(not inventory.set_consumable(3, "c4", "minor_tonic"), "fourth slot does not exist")
+	var placed: Dictionary = inventory.get_placement("i2")
+	_check(placed["durability"] == 40 and placed["max_durability"] == 40 and placed["origin"] == {"run_id": "tower:1:0", "floor_index": 3}, "durability and origin recorded")
 	var restored = Inventory.from_dict(JSON.parse_string(JSON.stringify(inventory.to_dict())))
 	_check(restored != null and restored.to_dict() == inventory.to_dict(), "inventory JSON round trip")
-	_check(inventory.use_consumable(0) == "minor_tonic" and inventory.consumables[0] == null, "consumable removed after one use")
-	_check(inventory.use_consumable(0) == "", "empty slot cannot be used")
+	var over: Dictionary = inventory.to_dict()
+	over["grid"][0]["durability"] = 101
+	_check(not Inventory.validate(over).is_empty(), "durability above max rejected")
 	var hooked: Dictionary = inventory.to_dict()
-	hooked["grid"][0]["durability"] = 10
-	_check(not Inventory.validate(hooked).is_empty(), "durability hook reserved (null only)")
+	hooked["grid"][0]["upgrade_level"] = 2
+	_check(not Inventory.validate(hooked).is_empty(), "upgrade hook reserved (null only)")
+	var no_origin: Dictionary = inventory.to_dict()
+	no_origin["grid"][0]["origin"] = {"run_id": "", "floor_index": 0}
+	_check(not Inventory.validate(no_origin).is_empty(), "empty origin rejected")
 	var big: Dictionary = inventory.to_dict()
 	big["rows"] = 10
 	_check(not Inventory.validate(big).is_empty(), "wrong grid size rejected")
+	inventory.apply_durability_penalty(1.0)
+	_check(inventory.is_broken("i1") and inventory.has_instance("i1"), "0 durability: item stays, marked broken")
+	_check(inventory.bonus_item_ids().is_empty(), "broken items give no stat bonus (proposed)")
+
+
+func _test_consumable_strip() -> void:
+	var strip = Strip.new()
+	_check(Strip.SLOT_COUNT == 3 and Strip.HUD_ANCHOR == "bottom_left", "3-slot strip, bottom-left HUD")
+	_check(strip.set_slot(0, "c1", "minor_tonic"), "strip slot 0")
+	_check(strip.set_slot(2, "c2", "smoke_vial", "tower:1:0", 2), "strip slot 2 with origin")
+	_check(not strip.set_slot(0, "c3", "minor_tonic"), "occupied slot rejected")
+	_check(not strip.set_slot(3, "c4", "minor_tonic"), "fourth slot does not exist")
+	_check(not strip.set_slot(1, "c1", "minor_tonic"), "duplicate instance rejected")
+	var restored = Strip.from_dict(JSON.parse_string(JSON.stringify(strip.to_dict())))
+	_check(restored != null and restored.to_dict() == strip.to_dict(), "strip JSON round trip")
+	_check(strip.use(0) == "minor_tonic" and strip.slots[0] == null, "consumable removed after one use")
+	_check(strip.use(0) == "", "empty slot cannot be used")
+	var four: Dictionary = {"slots": [null, null, null, null]}
+	_check(not Strip.validate(four).is_empty(), "strip must have exactly 3 slots")
+	# Grid and strip are separate records with one instance-id space.
+	var tower = Tower.new_run("3")
+	_check(tower.pick_up_item("shared", "rusted_blade", Vector2i(0, 0)), "grid pickup")
+	_check(not tower.pick_up_consumable(0, "shared", "minor_tonic"), "same id refused in strip")
+	var clash: Dictionary = tower.to_dict()
+	clash["consumables"]["slots"][1] = {"instance_id": "shared", "item_id": "minor_tonic", "origin": {"run_id": "starter", "floor_index": 0}}
+	_check(not Tower.validate(clash).is_empty(), "saved id clash between grid and strip rejected")
+	_check(tower.pick_up_consumable(1, "tonic", "minor_tonic") and tower.to_dict()["consumables"]["slots"][1]["item_id"] == "minor_tonic", "strip saved beside inventory")
 
 
 func _test_profile_grants() -> void:
@@ -118,14 +151,14 @@ func _test_crypt_round_trip() -> void:
 	_check(saves.crypt_launch_choice()["action"] == "new_run", "no Crypt save -> new run")
 	var run = saves.start_new_crypt("12345678901234567", profile)
 	_check(run != null and run.entry_collection == {"cards": ["grave_strike"], "relics": ["bone_charm"]}, "entry collection frozen from profile")
-	_check(run.inventory.to_dict()["grid"].is_empty() and run.route.is_empty(), "fresh Crypt temporary state empty")
+	_check(run.inventory.to_dict()["grid"].is_empty() and run.consumables.instance_ids().is_empty() and run.route.is_empty(), "fresh Crypt starts with empty inventory and strip")
 	run.choose_fork(2)
 	run.floor_index = 2
 	run.room_id = "f2_r3"
 	run.choose_fork(0)
 	run.hp = 37
-	run.inventory.place("loot1", "crypt_dagger", Vector2i(3, 3))
-	run.inventory.set_consumable(1, "c9", "minor_tonic")
+	run.pick_up_item("loot1", "crypt_dagger", Vector2i(3, 3))
+	run.pick_up_consumable(1, "c9", "minor_tonic")
 	_check(saves.save_crypt(run)["ok"], "Crypt autosave on room entry")
 	var expected: Dictionary = run.to_dict()
 	# Tower unlocks a card while the Crypt run is suspended.
@@ -143,7 +176,51 @@ func _test_crypt_round_trip() -> void:
 	_check(relaunch.crypt_launch_choice()["action"] == "new_run", "ended Crypt run not resumable")
 	_check(FileAccess.file_exists(root.path_join("crypt_run.json")), "ended run file kept, not deleted")
 	var fresh = relaunch.start_new_crypt("99", relaunch.load_profile())
-	_check(fresh.entry_collection["cards"] == ["grave_strike", "late_card"] and fresh.inventory.to_dict()["grid"].is_empty() and fresh.hp == fresh.max_hp, "new Crypt run: collection only, temp state reset")
+	_check(fresh.entry_collection["cards"] == ["grave_strike", "late_card"] and fresh.inventory.to_dict()["grid"].is_empty() and fresh.consumables.instance_ids().is_empty() and fresh.hp == fresh.max_hp, "new Crypt run: collection only, temp state reset")
+
+
+func _test_death_rule() -> void:
+	var root: String = FIXTURE_ROOT.path_join("death_rule")
+	var saves = Coordinator.new(root)
+	var profile = Profile.new()
+	profile.grant_card("grave_strike", "tower")
+	profile.grant_relic("bone_charm", "tower")
+	saves.save_profile(profile)
+	var tower = saves.start_new_tower("901")
+	# Entry kit (starter) plus items carried over from an earlier climb.
+	tower.inventory.place("kit_blade", "rusted_blade", Vector2i(0, 0), Vector2i(1, 3), Inventory.STARTER_RUN_ID, 0, 80)
+	tower.consumables.set_slot(0, "kit_tonic", "minor_tonic")
+	tower.enter_room(1, "f1_r1", Vector2i(1, 1), 0)
+	tower.pick_up_item("old_ring", "iron_ring", Vector2i(4, 0))
+	_check(saves.end_tower_session(tower, "quit"), "quit commits")
+	var climb = Coordinator.new(root).tower_launch_choice()["state"]
+	_check(climb.inventory.get_placement("old_ring")["origin"]["run_id"] != climb.current_run_id(), "last climb's pickup now counts as entered-with")
+	# This climb: pick things up, take a little wear, then die.
+	climb.enter_room(4, "f4_r2", Vector2i(2, 3), 1)
+	_check(climb.pick_up_item("new_shield", "buckler", Vector2i(5, 5), Vector2i(2, 2), 60), "run pickup in grid")
+	_check(climb.pick_up_consumable(1, "new_vial", "smoke_vial"), "run pickup in strip")
+	_check(climb.inventory.get_placement("new_shield")["origin"] == {"run_id": climb.current_run_id(), "floor_index": 4}, "pickup tagged with run id and floor")
+	climb.inventory.placements[0]["durability"] = 30
+	_check(Coordinator.new(root).end_tower_session(climb, "death"), "death commits")
+	var after = Coordinator.new(root).tower_launch_choice()
+	_check(after["action"] == "continue", "death is not resumable as an interrupted run")
+	var state = after["state"]
+	_check(not state.inventory.has_instance("new_shield") and not state.consumables.instance_ids().has("new_vial"), "death drops grid and strip pickups")
+	_check(state.inventory.has_instance("kit_blade") and state.inventory.has_instance("old_ring") and state.consumables.instance_ids().has("kit_tonic"), "death keeps entered-with items")
+	var penalty: float = Tower.DEATH_DURABILITY_PENALTY_FRACTION
+	_check(penalty == 0.5, "placeholder penalty is 50% of max")
+	_check(state.inventory.get_placement("kit_blade")["durability"] == 0, "worn entry item floors at 0 (30 - 40)")
+	_check(state.inventory.get_placement("old_ring")["durability"] == 50, "entry item loses 50% of max (100 -> 50)")
+	_check(state.inventory.is_broken("kit_blade") and not state.inventory.bonus_item_ids().has("rusted_blade") and state.inventory.bonus_item_ids().has("iron_ring"), "0-durability item kept but bonus disabled")
+	var kept_profile = Coordinator.new(root).load_profile()
+	_check(kept_profile.owned_cards == PackedStringArray(["grave_strike"]) and kept_profile.owned_relics == PackedStringArray(["bone_charm"]), "death leaves profile cards/relics untouched")
+	_check(state.hp == state.max_hp and state.location["room_id"] == Tower.HOME_ROOM, "death: HP full, back at home base")
+	# Abandon follows the death rule by default; quit keeps everything.
+	_check(Tower.END_RULES["abandon"] == Tower.END_RULES["death"] and not Tower.END_RULES["quit"]["drop_run_pickups"] and not Tower.END_RULES["quit"]["durability_penalty"], "abandon = death, quit keeps all (defaults)")
+	var quit_state = Tower.new_run("902")
+	quit_state.inventory.place("kit", "rusted_blade", Vector2i(0, 0))
+	quit_state.end_session("quit")
+	_check(quit_state.inventory.get_placement("kit")["durability"] == 100, "quit costs no durability")
 
 
 func _play_to_boss(saves: RefCounted, tower: RefCounted, session_id: String) -> int:
@@ -198,14 +275,16 @@ func _test_tower_checkpoint_and_crash_restore() -> void:
 
 func _test_shuffle_paths() -> void:
 	for reason: String in ["quit", "death", "abandon"]:
+		var keeps_pickups: bool = reason == "quit"
 		var root: String = FIXTURE_ROOT.path_join("shuffle_" + reason)
 		var saves = Coordinator.new(root)
 		var profile = Profile.new()
 		profile.grant_card("grave_strike", "tower")
 		saves.save_profile(profile)
 		var tower = saves.start_new_tower("777")
-		tower.inventory.place("sword", "rusted_blade", Vector2i(2, 2), Vector2i(1, 2))
-		tower.inventory.set_consumable(0, "tonic", "minor_tonic")
+		tower.enter_room(2, "f2_r1", Vector2i(1, 1), 0)
+		tower.pick_up_item("sword", "rusted_blade", Vector2i(2, 2), Vector2i(1, 2))
+		tower.pick_up_consumable(0, "tonic", "minor_tonic")
 		var seeds_before: Array = []
 		for f: int in range(1, 11):
 			seeds_before.append(tower.floor_identity(f)["layout_seed"])
@@ -214,6 +293,7 @@ func _test_shuffle_paths() -> void:
 		tower.clear_encounter(3, "f3_enc")
 		tower.hp = 5
 		var inventory_before: Dictionary = tower.inventory.to_dict()
+		var strip_before: Dictionary = tower.consumables.to_dict()
 		_check(saves.end_tower_session(tower, reason), "%s commits shuffle" % reason)
 		var after = Coordinator.new(root)
 		var choice: Dictionary = after.tower_launch_choice()
@@ -227,7 +307,10 @@ func _test_shuffle_paths() -> void:
 		_check(state.floors[2]["cleared_encounters"].is_empty() and state.floors[2]["revealed_rooms"].is_empty(), "%s: floor progress reset" % reason)
 		_check(state.hp == state.max_hp, "%s: HP full" % reason)
 		_check(state.location["room_id"] == Tower.HOME_ROOM, "%s: back at home base" % reason)
-		_check(state.inventory.to_dict() == inventory_before, "%s: items and consumables kept" % reason)
+		if keeps_pickups:
+			_check(state.inventory.to_dict() == inventory_before and state.consumables.to_dict() == strip_before, "quit: run pickups kept unchanged")
+		else:
+			_check(state.inventory.to_dict()["grid"].is_empty() and state.consumables.instance_ids().is_empty(), "%s: run pickups dropped" % reason)
 		_check(after.load_profile().owned_cards == PackedStringArray(["grave_strike"]), "%s: profile cards kept" % reason)
 		_check(state.tower_seed == "777", "%s: same Tower, new epoch" % reason)
 	# Shuffle after the post-boss checkpoint keeps floors at or below it.
@@ -268,7 +351,7 @@ func _test_new_run_reset() -> void:
 	_check(choice["action"] == "continue", "new run makes old recovery stale")
 	var state = choice["state"]
 	_check(state.tower_seed == "2" and state.shuffle_epoch == 0 and state.checkpoint_floor == 0 and not state.boss_defeated, "new run: fresh Tower identity")
-	_check(state.inventory.to_dict()["grid"].is_empty() and state.hp == state.max_hp, "new run: inventory and HP reset")
+	_check(state.inventory.to_dict()["grid"].is_empty() and state.consumables.instance_ids().is_empty() and state.hp == state.max_hp, "new run: inventory, strip and HP reset")
 	_check(state.location["room_id"] == Tower.HOME_ROOM, "new run starts at home base")
 	_check(Coordinator.new(root).load_profile().owned_relics == PackedStringArray(["bone_charm"]), "new run keeps profile")
 	_check(fresh.floor_identity(1)["layout_seed"] == Tower.derive_layout_seed("2", 0, 1), "floor identity = seed + index + epoch")

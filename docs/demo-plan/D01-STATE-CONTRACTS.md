@@ -1,6 +1,6 @@
 # D01: State and persistence contracts
 
-Prepared 2026-12-14 on branch `d01/state-contracts`. Status: proposed, pending Josh's D01 acceptance. It implements D00 (D-044) rules Q03a, Q04a, Q06a and Q21. New choices are logged as D-046–D-051 in docs/DECISIONS.md.
+Prepared 2026-12-14 on branch `d01/state-contracts`. Status: proposed, pending Josh's D01 acceptance. It implements D00 (D-044) rules Q03a, Q04a, Q06a and Q21, plus Josh's D01 answers of 2026-12-14. Those answers amend Q04a for death, make durability real data, and move consumables into a separate strip. New choices are logged as D-046–D-053 in docs/DECISIONS.md.
 
 D01 is design plus a small reference implementation (`scripts/state/`) with tests. Nothing here is wired into the menu or the modes yet. The player-facing save flow is D08.
 
@@ -11,10 +11,10 @@ Every run-related record is its own file. Production root: `user://saves/`. Test
 | Record | File | Holds | Written when | Reset by |
 |---|---|---|---|---|
 | Profile | `profile.json` | Owned cards and relics, unlock flags, reserved hooks | A Tower card or relic is granted | Nothing in the demo |
-| Tower state | `tower.json` | Continuing Tower: seed, commit, floor identities, location, HP, inventory | New run, teleporter checkpoint, clean exit/death/abandon, restore | New Tower run |
+| Tower state | `tower.json` | Continuing Tower: seed, commit, floor identities, location, HP, inventory, consumable strip | New run, teleporter checkpoint, clean exit/death/abandon, restore | New Tower run |
 | Tower checkpoint | `tower_checkpoint.json` | Copy of the Tower state at the last checkpoint: home base at run start, then the post-boss teleporter | New run, teleporter activation | New Tower run |
 | Tower recovery | `tower_recovery.json` | Exact interruption snapshot: Tower state plus combat state | Every room entry and after every combat turn | Goes stale at the next Tower commit |
-| Crypt run | `crypt_run.json` | One active Crypt run: seed, floor, route, entry collection, HP, inventory, status | Every room entry, Save and quit, run end | New Crypt run |
+| Crypt run | `crypt_run.json` | One active Crypt run: seed, floor, route, entry collection, HP, inventory, consumable strip, status | Every room entry, Save and quit, run end | New Crypt run |
 | Settings | `user://settings.cfg` (unchanged) | Volume, mute, fullscreen, reduced motion | Apply in Settings | Never by a run |
 
 Adventure has no save in the demo.
@@ -58,18 +58,30 @@ A crash at any step leaves `X` or `X.bak` valid. A leftover `.tmp` is never trus
 - Per floor: `revealed_rooms` and `cleared_encounters`.
 - `location`: floor (0 = home base), room id, cell, facing.
 - `checkpoint_floor`: 0 (home base) until the post-boss teleporter is activated, then 10.
-- `inventory`: the Tower inventory belongs to the continuing Tower state, not the profile.
+- `inventory` and `consumables`: the Tower inventory and consumable strip belong to the continuing Tower state, not the profile.
+- Run id: `tower:<seed>:<shuffle_epoch>`, which changes at every shuffle. Every item records the run that picked it up (see Inventory). After a clean end, the previous climb's pickups count as items the player entered with.
 - `commit`: a counter raised on every `tower.json` write. It decides whether a recovery snapshot is current (see below).
 
 ## Two end paths
 
-| | Clean exit, death or abandon (Q04a) | Unclean exit: crash or forced kill (Q03a) |
+| | Clean exit, death or abandon | Unclean exit: crash or forced kill (Q03a) |
 |---|---|---|
 | Trigger | Player quits to menu, dies, or abandons | Process ends without a clean exit |
-| What happens | Shuffle: floors above `checkpoint_floor` get new layout seeds and lose reveal/clear progress. Player returns to the checkpoint (home base or teleporter). HP is set to full. | Nothing is written at exit |
-| Kept | Profile cards and relics, the whole inventory (equipped items and consumables), floors at or below the checkpoint | Everything, exactly as of the last autosave |
+| What happens | Shuffle: floors above `checkpoint_floor` get new layout seeds and lose reveal/clear progress. Player returns to the checkpoint (home base or teleporter). HP is set to full. Items follow the table below. | Nothing is written at exit |
+| Kept | Profile cards and relics, floors at or below the checkpoint, items per the table below | Everything, exactly as of the last autosave |
 | Commit | `commit` + 1, then one atomic write of `tower.json` | None |
 | Next launch | "Continue" from the shuffled state | "Resume interrupted run" from `tower_recovery.json` |
+
+Items by end reason (`TowerState.END_RULES`, D-052):
+
+| End reason | Run pickups (grid and strip) | Items entered with | Status |
+|---|---|---|---|
+| Death | Dropped | Kept; each loses `DEATH_DURABILITY_PENALTY_FRACTION` × max durability (placeholder 50%, balance TBD), minimum 0 | Josh-directed; amends D00 Q04a |
+| Abandon | Dropped | Kept with the same durability loss | Proposed default (same as death) |
+| Quit (save and quit) | Kept; they become entered-with items for the next climb | Kept, no durability loss | Proposed default |
+| Crash | Restored exactly | Restored exactly | Q03a |
+
+"Run pickup" means any grid item or consumable whose `origin.run_id` equals the current run id. Profile cards and relics are never touched by any end path.
 
 Rules:
 
@@ -87,25 +99,38 @@ Rules:
 
 ## Crypt active run
 
-- One active run. Fields: `run_seed`, `generation_version`, `status` (`active` or `ended`), `floor_index` (1–10), `room_id`, `route` (one `{floor_index, choice_index}` per fork choice), `entry_collection`, `player` HP, `inventory`.
+- One active run at a time (confirmed by Josh). Starting a new one replaces it after a confirm (D08). Fields: `run_seed`, `generation_version`, `status` (`active` or `ended`), `floor_index` (1–10), `room_id`, `route` (one `{floor_index, choice_index}` per fork choice), `entry_collection`, `player` HP, `inventory`, `consumables`.
 - Floor identity = `run_seed` + `floor_index`. The route so far tells the D06 generator which forks come next.
 - `entry_collection` is copied from the profile when the run starts. Cards unlocked in Tower while a Crypt run is saved don't join that run, and nothing found in Crypt is written to the profile.
 - Autosaves at every room entry and on Save and quit. A crash therefore resumes like a normal Continue; Crypt needs no separate recovery file.
 - Death, abandon or victory sets `status = "ended"`. The file is kept, and the menu then offers only a new run.
-- A new Crypt run starts with the current profile collection, an empty inventory and full HP.
+- A new Crypt run starts with the current profile collection, an empty inventory, an empty consumable strip and full HP (confirmed by Josh). No Tower items come along.
 
-## Inventory (8 × 9, Q06a)
+## Inventory (8 × 9)
 
 ```json
 {"columns": 8, "rows": 9,
  "grid": [{"instance_id": "i1", "item_id": "rusted_blade", "cell": [0, 0], "size": [1, 3],
-           "durability": null, "upgrade_level": null}],
- "consumables": [{"instance_id": "c1", "item_id": "minor_tonic"}, null, null]}
+           "durability": 100, "max_durability": 100,
+           "origin": {"run_id": "tower:4242:0", "floor_index": 3},
+           "upgrade_level": null}]}
 ```
 
 - Placing an item in the grid equips it. Placements must stay inside 8 × 9, can't overlap, and need unique instance ids.
-- There are exactly 3 one-cell consumable slots. Using one from the Item wheel action returns its item id and empties the slot.
+- `origin` records the run (`run_id`) and floor that picked the item up. The starting kit uses `"starter"`. This tag drives the death rule.
+- `durability` (0 to `max_durability`) is real data in schema 1 (D-052). In the demo it only goes down, because repairs are deferred (D00).
+- At 0 durability the item stays in the grid but its stat bonus is disabled until it is repaired after the demo (proposed, D-052). `bonus_item_ids()` lists only items whose bonus applies. D03 reads it.
 - The Aquarium slot has no function, so it has no data.
+
+## Consumable strip (3 slots, Q06a)
+
+```json
+{"slots": [{"instance_id": "c1", "item_id": "minor_tonic", "origin": {"run_id": "starter", "floor_index": 0}}, null, null]}
+```
+
+- This is a separate record from the 8 × 9 grid (Josh, D-053). The HUD shows it as a strip of 3 one-item slots at the bottom-left of the screen (`HUD_ANCHOR = "bottom_left"`; D03 data, D07 presentation).
+- Using a consumable from the Item wheel action returns its item id and empties the slot. Consumables have no durability.
+- Grid and strip share one instance-id space; a saved clash is rejected.
 
 ## Corrupt or invalid saves (Q21)
 
@@ -130,9 +155,9 @@ Fallback choice:
 ## Reserved hooks (not implemented)
 
 - Profile `reserved.economy`, `reserved.upgrades`, `reserved.repairs`.
-- Item placement `durability` and `upgrade_level`.
+- Item placement `upgrade_level`.
 
-Schema 1 accepts only `null` for these, so no demo feature can depend on them. A later system enables them with a schema bump and a migration.
+Durability is no longer a hook; it is live data (D-052). Repairs stay deferred. Schema 1 accepts only `null` for the hooks above, so no demo feature can depend on them. A later system enables them with a schema bump and a migration.
 
 ## M9 saves (migration plan for D08)
 
@@ -147,18 +172,20 @@ Schema 1 accepts only `null` for these, so no demo feature can depend on them. A
 | `scripts/state/state_envelope.gd` | Envelope, schema check, JSON number helpers |
 | `scripts/state/state_store.gd` | Atomic write, `.bak`, read with fallback, keep invalid files aside |
 | `scripts/state/profile_state.gd` | Profile record, Tower-only grants |
-| `scripts/state/inventory_state.gd` | 8 × 9 grid and 3 consumable slots |
-| `scripts/state/tower_state.gd` | Tower state, floor identity, shuffle, commit match |
+| `scripts/state/inventory_state.gd` | 8 × 9 grid, item origin, durability and the death-rule helpers |
+| `scripts/state/consumable_strip_state.gd` | Separate 3-slot consumable strip (bottom-left HUD) |
+| `scripts/state/tower_state.gd` | Tower state, floor identity, run id, end rules, shuffle, commit match |
 | `scripts/state/tower_recovery.gd` | Recovery snapshot record |
 | `scripts/state/crypt_run_state.gd` | Crypt active-run record |
 | `scripts/state/save_coordinator.gd` | File layout, launch decisions, end paths, recovery-screen actions |
-| `scripts/debug/md01_state_contracts_test.gd` | 117 checks in isolated fixtures |
+| `scripts/debug/md01_state_contracts_test.gd` | 148 checks in isolated fixtures |
 
-The test covers: Crypt save/resume round trip; Tower post-boss backup and exact crash restore, including mid-combat and mid-write; the shuffle for quit, death and abandon (profile and items kept, floors and HP reset); shuffle after the checkpoint; new-run reset; corrupt and invalid-payload files falling back to the last valid checkpoint without deletion; schema version checks; and a SHA-256 check that real `user://run_save.json`, `user://settings.cfg` and `user://saves/*` are unchanged.
+The test covers: Crypt save/resume round trip; Tower post-boss backup and exact crash restore, including mid-combat and mid-write; the shuffle for quit, death and abandon (floors and HP reset, profile kept; quit keeps pickups, death and abandon drop them); the death rule (pickups dropped from grid and strip, entered-with items kept with a 50% durability loss, 0-durability items kept but with no bonus, profile untouched); the separate consumable strip; shuffle after the checkpoint; new-run reset; corrupt and invalid-payload files falling back to the last valid checkpoint without deletion; schema version checks; and a SHA-256 check that real `user://run_save.json`, `user://settings.cfg` and `user://saves/*` are unchanged.
 
 ## Open questions for Josh
 
-1. Consumable slots: are the 3 slots special cells inside the 8 × 9 grid, or a separate strip beside it? The data works either way; D03 decides the layout.
-2. Death in Tower costs nothing except the shuffle and position (all items kept, per Q04a). Is that the intended difficulty for the demo?
-3. A Crypt run starts with an empty inventory; Tower items don't come along (only cards and relics carry). Correct?
-4. One active Crypt run at a time; starting a new one replaces it after a confirm (D08). Correct?
+1. Quit and abandon: the current defaults are that abandon follows the death rule (pickups dropped, durability loss) and "save and quit" keeps everything, wherever you quit. Should quitting mid-floor (away from home base) also drop pickups?
+2. 0 durability: since nothing can be repaired in the demo, the proposed rule is that a broken item stays equipped but gives no stat bonus. Is that right?
+3. Balance: the death penalty is a placeholder 50% of max durability (`DEATH_DURABILITY_PENALTY_FRACTION`). It gets tuned in D05.
+
+Answered 2026-12-14: the consumable strip is separate from the grid at the bottom-left of the screen; death drops run pickups and costs entered-with items durability; a Crypt run starts with an empty inventory; there is one Crypt run at a time.
