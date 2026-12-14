@@ -11,6 +11,7 @@ Josh chose **Direction A, "Moonlit Pixel"**: moody pixel art focused on luminesc
 - **Menu composition:** use the tower layout from `b-menu.jpg` (a tiered tower on a hill, stairs up to the arched door, a broken arch at the left, the crypt mausoleum at the lower right), drawn in A's pixel texture, with **darker castle stone** (B's stone read too white).
 - **Luminescence:** particles and glows use **all three accents: green, purple and orange**.
 - **Current menu target:** `media/d04/a2-menu.jpg`, made from Josh's input. `a-menu.jpg` and `b-menu.jpg` stay in the repo as history.
+- **Accepted:** Josh called `a2-menu.jpg` "perfect" (2026-12-14). Post-demo follow-up: increase the tower's apparent scale; it should read larger than it does now.
 - **B and C are retired.** Their sections below are kept as a record only.
 
 ID note: D-055 is used on purpose. The D01 PR takes D-052 onward, so this skips ahead to avoid a clash.
