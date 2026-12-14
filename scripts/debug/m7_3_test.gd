@@ -22,7 +22,8 @@ func _run() -> void:
 	var registry: ContentRegistry = ContentRegistry.new()
 	registry.load_all()
 	_check(registry.validate().is_empty(), "registered content validates with floor resources")
-	_check(registry.item_count() == 16, "floor resource does not change item count")
+	# 22 = 16 earlier items + 6 D03 equipment items.
+	_check(registry.item_count() == 22, "floor resource does not change item count")
 	_check(registry.stat_count() == 4 and registry.table_count() == 3, "stats unchanged and dedicated loot table added")
 	_check(registry.floor_count() == 1, "one floor registered separately")
 	_check(registry.floor_ids() == [&"spire_floor_1"], "floor ids list contains floor one")

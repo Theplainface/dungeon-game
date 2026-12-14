@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equipment_data.gd" id="1_equip"]
+
+[resource]
+script = ExtResource("1_equip")
+size = Vector2i(2, 2)
+attribute_bonuses = {
+&"endurance": 2
+}
+id = &"grave_shield"
+display_name = "Placeholder Grave Shield"
+description = "A starter shield cut from a headstone."

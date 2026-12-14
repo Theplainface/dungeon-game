@@ -24,7 +24,7 @@ Older callers (Spire run, M4/M7/M9 tests) keep the original session API. New beh
 | Item | Opens the 3-slot strip; the used item is removed | "No consumables in your strip." / "That consumable slot is empty." / "This item cannot be used in combat." |
 | Order | Nothing yet | Always disabled: "No companions." |
 | Hand | Opens the hand: play a card or cycle one (cycling costs the turn) | "Your hand is empty." / "That card is disabled for this fight." / "There is no card to cycle into." |
-| Flee | Ends the fight as `fled`; the encounter's rewards are forfeited | Crypt: "You cannot flee in the Crypt." Boss: "You cannot flee from a boss." |
+| Flee | Rolls the flee chance (D03, D-071: 50% + 3% per Agility above 5, 10–90%, seeded by the fight). Success ends the fight as `fled` with rewards forfeited. Failure logs "Flee failed (NN%)" and uses the turn | Crypt: "You cannot flee in the Crypt." Boss: "You cannot flee from a boss." |
 
 An action whose tag matches the highlighted wheel tile still gets x1.5. Item actions match the ITEM tile.
 
@@ -58,9 +58,18 @@ Six placeholder cards are registered and all play through the wheel: gw_strike (
 
 ## Spire prototype
 
-The Spire combat panel now has the full wheel. Flee works there (Tower). Fleeing returns you to the map with no loot; the encounter stays and restarts if you step on it again. The run has no consumable strip yet, so Item says "No consumables".
+The Spire combat panel now has the full wheel. Flee works there (Tower), and since D03 it can fail (D-071). Fleeing returns you to the map with no loot; the encounter stays and restarts if you step on it again. The run has no consumable strip yet, so Item says "No consumables".
 
 ## Not in D02
 
 - Saving mid-fight (the D01 recovery `combat` field). The controller emits `turn_resolved` after every resolution as the hook; D08 decides what to save.
 - Real consumable content (D03), final visuals and animations (D04/D07), balance (D05).
+
+## Update from D03 (2026-12-14)
+
+Josh decided that Flee should not always work. This replaces the D02 default "Flee always succeeds". Flee is now a seeded roll (D-071, details in D03-INVENTORY.md):
+
+- The chance is 50% at baseline Agility, plus 3% per point above it, kept within 10–90%. The wheel shows it, for example "6 Flee (53%)".
+- A failed attempt uses the turn, so the enemies act, and the log says "Flee failed (NN%)." Success works as before.
+- Flee is still Tower-only and never allowed against bosses.
+- The Warden's HP and speed in the inventory test fight now come from the D03 loadout.
