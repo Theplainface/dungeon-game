@@ -40,3 +40,13 @@ User confirmed both PNG backgrounds were generated for this project. They are wo
 | assets/menu/main_menu_panorama_01.png | Generated for this project; user-confirmed | Current menu_preview.gd panorama background | Generator/model, generation date, authorship and applicable usage/redistribution terms not recorded or verified |
 
 No external source URL was supplied. Generated origin alone does not establish a specific license. This record makes no public-domain, exclusive-ownership, commercial-use or redistribution claim. Confirm applicable terms before release or redistribution. Earlier SVG/BoxMesh notes describe historical studies, not the current panorama implementation.
+
+## D04 pixel benchmark assets (2026-12-14)
+
+| Asset | Origin | Used in | Generator and terms |
+|---|---|---|---|
+| tools/d04/source/{room,gravewarden,beetle,card}.webp | AI-generated for this project from text prompts, 2026-12-14 | Sources for assets/d04/ | Perplexity Computer image tool, default model (name not reported). Terms not yet reviewed (D12). |
+| docs/demo-plan/media/d04/a2-menu.jpg | AI-generated for this project, 2026-12-14, from Josh's direction | Source for assets/d04/menu_a2.png | Same as above |
+| assets/d04/*.png | Derived by tools/d04/pixelize.py (downscale, palette quantization, idle frames); sparks and BULWARK text drawn by the script | scenes/d04/d04_pixel_benchmark.tscn | Inherits the source terms. No third-party assets or fonts. |
+
+Planning/benchmark art only, not approved release art. Josh's mood references are not stored in the repo.

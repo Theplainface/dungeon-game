@@ -18,6 +18,8 @@ ID note: D-055 is used on purpose. The D01 PR takes D-052 onward, so this skips 
 
 ![A2 menu target](media/d04/a2-menu.jpg)
 
+**Status 2026-12-14:** the in-engine benchmark exists. See [D04-BENCHMARK.md](D04-BENCHMARK.md) for the scene, the pipeline commands and the manual Q13 check.
+
 ### Josh's mood references (described only)
 
 These live in Josh's Google Drive. They are **not committed**, because this repo is public. They are inspiration only; nothing is copied from them.

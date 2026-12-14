@@ -277,3 +277,14 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Josh's mood references stay in his Drive. The public repo describes them in words only.
 - Next D04 step: an in-engine pixel benchmark (one room, Gravewarden idle, one enemy, card frame, particle menu) at the 640×360 integer-scaled base, measured against Q13. AI stills need a hand-cleanup/palette-quantization pass first.
 - No scripts/ or scenes/ changes. Next free decision ID after this branch: D-056 (once D01's IDs are confirmed).
+
+## D04 in-engine pixel benchmark (2026-12-14, 01:10 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Branch `d04/engine-benchmark` adds scenes/d04/d04_pixel_benchmark.tscn. It renders at a 640×360 stage with nearest filtering and whole-number scaling (×2/×3/×4/×6), and has combat and menu views (Tab), an FPS/frame-time readout, and vsync off while the scene is open.
+- Pipeline: 4 new AI source stills, plus a2-menu reused. tools/d04/pixelize.py downscales them and snaps them to the 36-colour palette in assets/d04/moonlit_palette.hex. The scene is rebuilt with scripts/d04/build_d04_benchmark.gd. Details are in docs/demo-plan/D04-BENCHMARK.md.
+- New CI test scripts/debug/md04_pixel_benchmark_test.gd: 88 checks, 0 failures locally. The full suite passes locally on Godot 4.7.2.
+- No changes to project.godot, the main scene, menu_preview.gd, scripts/combat or scripts/state.
+- Waiting on Josh: the manual Q13 FPS check on his rig (steps in D04-BENCHMARK.md). Headless can't measure GPU FPS.
+- No new decision IDs used. D02 holds D-056+, and the next D04 decision would start at D-060.
