@@ -123,7 +123,12 @@ func _on_combat_closed() -> void:
 		_room.clear_encounter_marker(cell)
 	_hud.show()
 	_room.set_exploration_enabled(not _run.defeated and not _transitioning)
-	_message.text = "Victory: encounter cleared and loot recorded. HP carries forward." if outcome == &"victory" else "Defeated. Restart the run to try again; defeat awards no loot."
+	if outcome == &"victory":
+		_message.text = "Victory: encounter cleared and loot recorded. HP carries forward."
+	elif outcome == &"fled":
+		_message.text = "You fled. This encounter's rewards are forfeited and it stays on the map."
+	else:
+		_message.text = "Defeated. Restart the run to try again; defeat awards no loot."
 	_refresh_hud()
 
 

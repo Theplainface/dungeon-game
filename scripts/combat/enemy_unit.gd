@@ -33,6 +33,29 @@ func telegraph_text() -> String:
 	return next_action.describe()
 
 
+# Telegraph as data for UI and tests (D02). amount is the base value before block or bonuses.
+func intent() -> Dictionary:
+	var result: Dictionary = {
+		"enemy_id": String(data.id),
+		"name": combatant.display_name,
+		"alive": combatant.is_alive(),
+		"action_id": "",
+		"action_name": "",
+		"kind": "",
+		"amount": 0.0,
+		"target": "",
+		"text": telegraph_text(),
+	}
+	if next_action != null and combatant.is_alive():
+		result["action_id"] = String(next_action.id)
+		result["action_name"] = next_action.display_name
+		result["target"] = "self" if next_action.target == &"self" else "opponent"
+		if next_action.effect != null:
+			result["kind"] = String(next_action.effect.kind)
+			result["amount"] = next_action.effect.amount
+	return result
+
+
 # Performs the telegraphed action, then plans the next one.
 # Placeholder targeting: the first living opponent. Targeting rules come later.
 func act(runner: EffectRunner, opponents: Array[CombatantState]) -> Array[EffectRunner.Result]:
