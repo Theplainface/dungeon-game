@@ -218,3 +218,13 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - C0 manual pass still outstanding: supporting panels (readability, mouse/wheel, physical Escape), resize, and pause→Settings→Resume. The exported-package panel test is carried to D10.
 - Workflow change: cloud agents work on branches and PRs, and CI is the automated gate. Josh does one manual pass per milestone. Local Godot MCP remains for visual/feel checks and editor-only tooling.
 - Next decision ID: D-044 unless DECISIONS.md shows otherwise. Main scene unchanged. M9 remains open until C0 is approved.
+
+## C0 closed, D00 approved (2026-12-14, 00:20 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh replied "approve all" to D00 and "pass" for all three C0 manual checks.
+- D-044: D00 approved. The file is now docs/demo-plan/D00-DEMO-CONTRACT.md (renamed from the draft). All Q03a–Q22 defaults are adopted.
+- D-045: C0 closed. **M9 closed with carries**; **M10 retired into the D-track**. Carries: exported glossary and exported-panel test → D10; dwell/living presentation and music → D07; Stats/Inventory → D03; main-scene promotion → D09/D10.
+- Next: D01 (state/data and persistence contracts) and D04 (visual benchmark) run in parallel on separate branches. D04 needs one style approval from Josh before it scales up.
+- Next decision ID: D-046.

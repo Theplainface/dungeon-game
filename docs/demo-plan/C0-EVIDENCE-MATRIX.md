@@ -4,16 +4,16 @@ Prepared 2026-12-14 against `main` at `fb92842`. Each row tracks four kinds of e
 
 ## M9: menus, transitions, pause, settings, saves
 
-| Item | Implemented | Automated (CI) | Manually accepted | Committed | Proposed disposition |
+| Item | Implemented | Automated (CI) | Manually accepted | Committed | Disposition |
 |---|---|---|---|---|---|
 | Panorama menu, Left/Right camera turns, mode heading | Yes | Startup only | Framing accepted as "good enough for now" | Yes | Close as prototype. D07 replaces it with the black-background/sprite design (Q07). |
 | Scroll open/close (Tab, drag), Up/Down/Enter/click | Yes | Yes (panel test) | Yes (earlier revision) | Yes | Close |
 | Explicit mode entry and return (F10, Resume/Discard) | Yes | Yes (host save/restore) | Yes | Yes | Close |
 | Settings: volume, mute, fullscreen, reduced motion, persistence | Yes | Yes | Yes (save/data-control behavior) | Yes | Close |
 | Run saves and Continue (Adventure/Tower/Crypt) | Yes | Yes: 1,839 M9 checks across 12 scripts and 1 scene | Yes | Yes | Close as prototype. D08 rewrites save rules per mode. |
-| Folio, Quests, Mods supporting panels | Yes | Yes (150 checks, includes resize) | **No** | Yes | Carry: one manual pass for readability, mouse and wheel input, physical Escape |
-| Panel resize and recenter | Yes | Yes (4 window sizes) | **No** | Yes | Carry, in the same manual pass |
-| Pause-to-Settings, incl. failed-Apply recovery | Yes | Yes (422 checks) | **No** | Yes | Carry, in the same manual pass |
+| Folio, Quests, Mods supporting panels | Yes | Yes (150 checks, includes resize) | Yes (2026-12-14) | Yes | Closed |
+| Panel resize and recenter | Yes | Yes (4 window sizes) | Yes (2026-12-14) | Yes | Closed |
+| Pause-to-Settings, incl. failed-Apply recovery | Yes | Yes (422 checks) | Yes (2026-12-14) | Yes | Closed |
 | Glossary included in exported package | Yes (export plugin) | ZIP byte-match verified once in the local session; not yet in CI | n/a | Yes | Carry to D10 as part of the build pipeline |
 | Exported-package panel runtime test | No (timed out) | No | n/a | n/a | Carry to D10 |
 | Dwell activation / living presentation | No | n/a | n/a | n/a | Move to D07 (depends on the new menu design) |
@@ -25,9 +25,13 @@ Prepared 2026-12-14 against `main` at `fb92842`. Each row tracks four kinds of e
 
 The old M10–M11 scope was two characters, placeholder art and audio, a bug pass, playtests and a demo build. Rev 0.3 replaces it: one character, finished presentation, and playtesting and release split into D04–D12.
 
-**Proposed disposition:** retire M10 as a milestone and map its contents to D04 (art), D07 (presentation), D10 (build and QA) and D11 (playtests). Nothing from M10 counts as accepted.
+**Disposition:** retire M10 as a milestone and map its contents to D04 (art), D07 (presentation), D10 (build and QA) and D11 (playtests). Nothing from M10 counts as accepted.
 
-## To close C0
+## Result
+
+C0 closed on 2026-12-14 (D-045). Josh passed all three manual checks below and approved every disposition. M9 is **closed with carries** (glossary-in-export and exported-panel test → D10; dwell presentation and music → D07; Stats/Inventory → D03; main-scene promotion → D09/D10). M10 is **retired into the D-track**.
+
+## How C0 was closed
 
 1. Run the single manual pass listed below. It takes about 10 minutes in `res://scenes/menu/menu_preview.tscn`.
 2. You approve the dispositions above.

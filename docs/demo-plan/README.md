@@ -6,5 +6,7 @@ These are the planning documents for the polished Steam demo. Their editable Wor
 |---|---|
 | [MILESTONE-ROADMAP.md](MILESTONE-ROADMAP.md) | Legacy M9/M10 closeout, then the demo production track: deliverables, dependencies, test gates and risks |
 | [GAME-DESIGN-MANUSCRIPT.md](GAME-DESIGN-MANUSCRIPT.md) | The full known game vision, bounded demo scope, mechanics, presentation and open decisions |
+| [C0-EVIDENCE-MATRIX.md](C0-EVIDENCE-MATRIX.md) | M9/M10 closeout evidence (closed 2026-12-14) |
+| [D00-DEMO-CONTRACT.md](D00-DEMO-CONTRACT.md) | Approved demo contract: confirmed rules, Q03a–Q22 decisions, must-have counts. Overrides open items in the manuscript |
 
 Precedence: the latest chat clarifications (recorded in rev 0.3) override `Game.docx`, the completed Steam-demo questionnaire. `docs/STATUS.md` and `docs/DECISIONS.md` remain the record of what is implemented and decided in code.

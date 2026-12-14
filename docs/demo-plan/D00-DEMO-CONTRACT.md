@@ -1,8 +1,6 @@
-# D00: Demo contract (draft for approval)
+# D00: Demo contract (approved)
 
-Prepared 2026-12-14. This draft applies the decisions already confirmed in rev 0.3 (Q01–Q08). It proposes a default for every question still open, so you can approve the whole set at once or override items by ID.
-
-Reply format: `approve all`, or `approve all except Q09: ..., Q15: ...`.
+Prepared 2026-12-14. Approved by Josh on 2026-12-14 ("approve all"), recorded as D-044. It applies the decisions already confirmed in rev 0.3 (Q01–Q08) and adopts every default below without override. Changes after this point need a new decision ID.
 
 ## Confirmed (rev 0.3, not reopened)
 
@@ -20,9 +18,9 @@ Reply format: `approve all`, or `approve all except Q09: ..., Q15: ...`.
 | Menu | Black background, dynamic sprites, and hidden circle/triangle motion guides. |
 | Deferred | Move timer, economy, upgrades and repairs (data hooks only), walkable hub, second character. |
 
-## Open decisions with proposed defaults
+## Decided defaults (approved 2026-12-14)
 
-| ID | Question | Proposed default | Why |
+| ID | Question | Decision | Why |
 |---|---|---|---|
 | Q03a | How exact is Tower crash recovery? | Autosave a snapshot at every room entry and after every combat turn. On relaunch after an unclean exit, offer "Resume interrupted run". Recovery is tested against forced process kills; power loss is best-effort. | "Exact" restore without a full journal; keeps the cost bounded |
 | Q04a | What does a Tower shuffle reset? | It regenerates floor layouts above the last cleared checkpoint. It never deletes owned cards, relics or equipped items. HP resets to full. | Matches "the Tower shuffles" without destroying progress |
@@ -55,6 +53,6 @@ Reply format: `approve all`, or `approve all except Q09: ..., Q15: ...`.
 - Finished menu, art and audio per D04/D07
 - Windows build, tested installed
 
-## After approval
+## Next
 
-D00 is marked approved. Then D01 (state and persistence contracts) and the D04 visual benchmark start in parallel.
+D00 is approved. D01 (state and persistence contracts) and the D04 visual benchmark start in parallel on separate branches.
