@@ -1,0 +1,10 @@
+# Demo plan (rev 0.3)
+
+These are the planning documents for the polished Steam demo. Their editable Word sources are in Google Drive › Game Creation.
+
+| File | Purpose |
+|---|---|
+| [MILESTONE-ROADMAP.md](MILESTONE-ROADMAP.md) | Legacy M9/M10 closeout, then the demo production track: deliverables, dependencies, test gates and risks |
+| [GAME-DESIGN-MANUSCRIPT.md](GAME-DESIGN-MANUSCRIPT.md) | The full known game vision, bounded demo scope, mechanics, presentation and open decisions |
+
+Precedence: the latest chat clarifications (recorded in rev 0.3) override `Game.docx`, the completed Steam-demo questionnaire. `docs/STATUS.md` and `docs/DECISIONS.md` remain the record of what is implemented and decided in code.
