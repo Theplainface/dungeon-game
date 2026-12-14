@@ -12,3 +12,11 @@ User instruction recorded 2026-12-10. This is a project workflow supplement, not
 - Update completion records only from evidence; distinguish implemented, automated-verified and manually accepted.
 
 Current handoff (2026-12-10): scroll navigation and Exit were manually accepted on an earlier revision. Folio/Mods/Quests are implemented, including explicit scripted Escape handling and scroll reset. Latest panel run: 57 checks, zero failures; current validation: 93 scripts, zero errors/warnings. Continue regression last passed 116 checks before the final help-text/scroll-reset patch, not after it. Real save/settings hashes were unchanged in that earlier combined regression batch. Visual/physical-input acceptance, resize behavior, export inclusion and full-project regression remain unverified. Stats and Inventory remain outside this slice. M9 remains open. See docs/STATUS.md for the dated evidence record.
+
+## Cloud batch workflow (added 2026-12-14)
+
+- GitHub main is the source of truth. Cloud agents clone, implement on a branch, run `.ci/run_tests.sh` with Godot 4.7.2 headless, and open a PR. GitHub Actions re-runs the suite on the PR.
+- Josh reviews PRs and does one manual acceptance pass per milestone, instead of approving each step.
+- Parallel agents get separate branches and file ownership. `scripts/menu/menu_preview.gd` has one owner at a time.
+- docs/STATUS.md is working memory: append dated snapshots and never trim earlier ones.
+- Visual, audio and physical-input acceptance stays on Josh's machine. Headless CI is logic evidence only.

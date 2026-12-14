@@ -197,3 +197,24 @@ Read docs/AI-WORKFLOW.md alongside this status at session startup; the user pref
 - Remaining acceptance gaps: visual readability, mouse/click/wheel behavior, physical OS keyboard delivery and resize layout. Source inspection and headless geometry/scroll checks do not establish visual acceptance. No manual acceptance of the new supporting panels has been supplied.
 - Stop adding incidental scope. Next session should review the current slice, resolve its remaining independently testable gaps, and present one consolidated manual checklist only when appropriate. Keep Stats/Inventory data-source decisions, living presentation, music, asset quality and main-scene promotion separate. M9 remains open; roadmap completion checklist unchanged.
 - Changes remain uncommitted. Several generated .uid files were already untracked during inspection; do not delete or stage them indiscriminately. No staging, commit, push or fresh remote verification in this record.
+
+
+## Cloud CI, M9 commit and demo-plan handoff (2026-12-14, 00:15 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh committed and pushed the local M9 work as 602f7d1. It covers pause-to-Settings, panel resize/recenter, the glossary export plugin, expanded tests and the missing .uid files. GitHub main is now the source of truth: fb92842.
+- PR #1 (7b749e6) added `.ci/run_tests.sh`, `.ci/run_editor_tests.gd` and `.github/workflows/godot-tests.yml`. Every push to main and every PR runs the full regression suite headless on official Godot 4.7.2 (standard Linux build), with no local approvals.
+- CI result on fb92842:
+  - M3: 5 print-based scripts ran.
+  - M4: 7 scripts, 0 failures.
+  - M5–M8: 291 checks, 0 failures.
+  - M9: 12 SceneTree scripts plus the panel scene, 1,839 checks, 0 failures. This includes pause/Settings (422) and panels (150).
+  - Expected and harmless: the C# MCP addon doesn't load in the non-.NET build.
+- PR #2 (fb92842) added the rev 0.3 plan under docs/demo-plan/: MILESTONE-ROADMAP.md and GAME-DESIGN-MANUSCRIPT.md. The Word sources are in Drive › Game Creation.
+  - Precedence: rev 0.3 overrides Game.docx (the questionnaire), which now carries a superseded banner.
+  - Old master-prompt copies and Godot_Roadmap_Checklist were moved to Drive › Game Creation/Archive. Godot_Master_Prompt_v2.0 stays active.
+- New this batch: docs/demo-plan/C0-EVIDENCE-MATRIX.md (M9 closes with carries, M10 is retired into the D-track) and D00-DEMO-CONTRACT-DRAFT.md (proposed defaults for Q03a–Q22). Both await Josh's approval.
+- C0 manual pass still outstanding: supporting panels (readability, mouse/wheel, physical Escape), resize, and pause→Settings→Resume. The exported-package panel test is carried to D10.
+- Workflow change: cloud agents work on branches and PRs, and CI is the automated gate. Josh does one manual pass per milestone. Local Godot MCP remains for visual/feel checks and editor-only tooling.
+- Next decision ID: D-044 unless DECISIONS.md shows otherwise. Main scene unchanged. M9 remains open until C0 is approved.
