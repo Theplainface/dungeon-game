@@ -1,6 +1,6 @@
 # D02 — Untimed combat and the action wheel
 
-Status: implemented on branch `d02/combat-wheel`; decisions D-056–D-062 are proposed until Josh accepts D02.
+Status: accepted by Josh 2026-12-14 (manual check passed); decisions D-056–D-062 are decided. Grave Dirt's disable_card stays deferred; placeholder consumable values are OK for now.
 Scope: logic plus the debug scene. Final combat art and animation belong to D04/D07. All numbers are placeholders.
 
 ## How it fits together

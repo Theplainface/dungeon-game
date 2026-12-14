@@ -297,3 +297,11 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - All six placeholder Gravewarden cards play through the wheel (Grave Dirt's disable_card is still unsupported, D-018).
 - Test: scripts/debug/md02_combat_wheel_test.gd. Proposed decisions D-056–D-062, pending Josh's D02 acceptance. Next decision ID: D-063.
 - Not done here: mid-fight saving (D08 hook: `turn_resolved`), real consumable content (D03), visuals (D04/D07).
+
+## D02 accepted (2026-12-14, 01:20 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh ran the D02 manual check on branch d02/combat-wheel: all behavior as expected. (His first attempt was on main, which still had the old debug UI; PR bodies now include branch-switch steps.)
+- Accepted: D-056–D-062. Placeholder consumables OK for now; Grave Dirt's disable_card deferred. Other open-question defaults stand: Flee always succeeds, no fleeing from bosses, fled encounters restart fresh, overflow discard at the start of the next turn.
+- Outstanding: D04 benchmark FPS numbers from Josh's rig (Q13). Next decision ID: D-063.

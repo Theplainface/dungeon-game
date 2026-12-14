@@ -120,12 +120,12 @@ Josh accepted D01 on 2026-12-14; the entries below are decided. Details: docs/de
 
 ## D02 untimed combat and action wheel (2026-12-14)
 
-Proposed, pending Josh's D02 acceptance. Details: docs/demo-plan/D02-COMBAT-WHEEL.md.
+Josh accepted D02 on 2026-12-14 after a passing manual check. Details: docs/demo-plan/D02-COMBAT-WHEEL.md. He confirmed the placeholder consumable values for now and deferring Grave Dirt's disable_card. The other defaults (Flee always succeeds, no fleeing from bosses, a fled encounter restarts fresh, overflow discard at the start of the next turn) stand unless he overrides them.
 
-- D-056 (proposed): Player input goes through CombatWheelController. Each input returns ok or a named reason with a plain-language message. Disabled actions stay visible and show why.
-- D-057 (proposed): Combat is untimed. Nothing advances until the player acts or the presentation finishes an animation. Input is blocked while an action resolves and while paused (Settings open); pausing keeps the current menu or target step.
-- D-058 (proposed): Wheel actions are Strike, Guard, Item, Order, Hand and Flee. Order is always disabled with "No companions." Cycling a card lives in the Hand menu and costs the turn.
-- D-059 (proposed): Flee is Tower-only and ends the fight as `fled` with the encounter's rewards forfeited. The encounter stays uncleared and the run continues. Flee is rejected in the Crypt and against bosses.
-- D-060 (proposed): Item uses one consumable from the D01 3-slot strip and removes it when the action commits (not when the menu opens). Effects come from a placeholder catalog (Minor Tonic heal 12, Smoke Vial block 8, Ember Flask damage 8) until D03 adds item content. Item actions match the ITEM tile.
-- D-061 (proposed): Damage from Strike, cards and items asks for a target when two or more enemies are alive; with one, it is chosen automatically. Block and heal always target the user.
-- D-062 (proposed): Enemy telegraphs are exposed as data (`enemy_intents()`). Enemies act one at a time, each as its own resolution step, so the player can follow what happened.
+- D-056: Player input goes through CombatWheelController. Each input returns ok or a named reason with a plain-language message. Disabled actions stay visible and show why.
+- D-057: Combat is untimed. Nothing advances until the player acts or the presentation finishes an animation. Input is blocked while an action resolves and while paused (Settings open); pausing keeps the current menu or target step.
+- D-058: Wheel actions are Strike, Guard, Item, Order, Hand and Flee. Order is always disabled with "No companions." Cycling a card lives in the Hand menu and costs the turn.
+- D-059: Flee is Tower-only and ends the fight as `fled` with the encounter's rewards forfeited. The encounter stays uncleared and the run continues. Flee is rejected in the Crypt and against bosses.
+- D-060: Item uses one consumable from the D01 3-slot strip and removes it when the action commits (not when the menu opens). Effects come from a placeholder catalog (Minor Tonic heal 12, Smoke Vial block 8, Ember Flask damage 8) until D03 adds item content. Item actions match the ITEM tile.
+- D-061: Damage from Strike, cards and items asks for a target when two or more enemies are alive; with one, it is chosen automatically. Block and heal always target the user.
+- D-062: Enemy telegraphs are exposed as data (`enemy_intents()`). Enemies act one at a time, each as its own resolution step, so the player can follow what happened.
