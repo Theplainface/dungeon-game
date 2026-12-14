@@ -1,6 +1,6 @@
 # D03 — Stats, equipment and bounded inventory
 
-Status: proposed (branch `d03/inventory`), waiting for Josh's manual check. Decisions D-063–D-071 are proposed, except that D-071's "Flee should not always work" is Josh's direction.
+Status: accepted by Josh 2026-12-14 (manual check passed). Decisions D-063–D-071 are decided; open-question defaults stand unless overridden.
 Scope: logic plus the inventory debug scene. All numbers, names and formulas are placeholders. There is no full item catalog, crafting, economy or repair here.
 
 ## How it fits together

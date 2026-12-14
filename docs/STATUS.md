@@ -315,3 +315,11 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Josh-directed change: Flee is now a seeded chance (50% + 3% per Agility above 5, 10–90%). A failure uses the turn and logs "Flee failed (NN%)". D02 doc updated.
 - Inventory debug scene rewritten for mouse testing (drag, R rotate, B break, stash, test fight). New test scripts/debug/md03_inventory_test.gd: 215 checks. md02 updated for the Flee roll. Full suite passes locally on Godot 4.7.2.
 - Proposed decisions D-063–D-071, pending Josh's D03 manual check. Next decision ID: D-072.
+
+## D03 accepted (2026-12-14, 02:15 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh ran the D03 manual check on branch d03/inventory: all functions work. D-063–D-071 are decided; the seven open-question defaults stand unless he overrides them.
+- D04 (PR #8): Q13 passes for combat on Josh's rig (2560×1440 monitor, 100% scale). Blur traced to Windows fullscreen 1-px gap and an unfittable 1440p window; fixed with exclusive fullscreen. Crisp art variant awaiting Josh's comparison; menu-view FPS still to collect.
+- Next decision ID: D-072. Next milestones: D05 (Tower loop) and D06 (Crypt gauntlet) once D04 representative assets settle.
