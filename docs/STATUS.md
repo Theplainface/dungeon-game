@@ -305,3 +305,21 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Josh ran the D02 manual check on branch d02/combat-wheel: all behavior as expected. (His first attempt was on main, which still had the old debug UI; PR bodies now include branch-switch steps.)
 - Accepted: D-056–D-062. Placeholder consumables OK for now; Grave Dirt's disable_card deferred. Other open-question defaults stand: Flee always succeeds, no fleeing from bosses, fled encounters restart fresh, overflow discard at the start of the next turn.
 - Outstanding: D04 benchmark FPS numbers from Josh's rig (Q13). Next decision ID: D-063.
+
+## D03 stats, equipment and bounded inventory (2026-12-14, 01:45 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Branch `d03/inventory` from main 45171df. Adds placeholder derived stats (Endurance → HP, Agility → speed and flee chance, Luck → crit, which is unused), an 8×9 rectangle-item grid with move/rotate and named rejection reasons, placement-as-equipping, no bonus at 0 durability, the 3-slot strip wired to D02's Item action, tooltips as data, an inert Aquarium slot and a Tower-only starter kit. A Crypt run starts empty.
+- Combat reads stats only through `Loadout.make_combatant()`. The Spire run still uses the fixed Warden, and D08 wires it in.
+- Josh-directed change: Flee is now a seeded chance (50% + 3% per Agility above 5, 10–90%). A failure uses the turn and logs "Flee failed (NN%)". D02 doc updated.
+- Inventory debug scene rewritten for mouse testing (drag, R rotate, B break, stash, test fight). New test scripts/debug/md03_inventory_test.gd: 215 checks. md02 updated for the Flee roll. Full suite passes locally on Godot 4.7.2.
+- Proposed decisions D-063–D-071, pending Josh's D03 manual check. Next decision ID: D-072.
+
+## D03 accepted (2026-12-14, 02:15 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh ran the D03 manual check on branch d03/inventory: all functions work. D-063–D-071 are decided; the seven open-question defaults stand unless he overrides them.
+- D04 (PR #8): Q13 passes for combat on Josh's rig (2560×1440 monitor, 100% scale). Blur traced to Windows fullscreen 1-px gap and an unfittable 1440p window; fixed with exclusive fullscreen. Crisp art variant awaiting Josh's comparison; menu-view FPS still to collect.
+- Next decision ID: D-072. Next milestones: D05 (Tower loop) and D06 (Crypt gauntlet) once D04 representative assets settle.

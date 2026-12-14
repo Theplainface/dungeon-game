@@ -143,6 +143,7 @@ func available_actions() -> Array[Dictionary]:
 			"reason": reason,
 			"message": REASONS.get(reason, ""),
 			"matches_tile": session.wheel.matches(action),
+			"chance": session.flee_chance() if action == &"flee" else -1.0,
 		})
 	return result
 
@@ -430,7 +431,7 @@ func _commit(target: CombatantState) -> Dictionary:
 				ok = session.use_item(Catalog.effect_for(item_id), label, target)
 		"flee":
 			ok = session.flee()
-			label = "Flee"
+			label = "Flee" if session.outcome == &"fled" else "Flee failed"
 	_pending.clear()
 	if not ok:
 		_settle()

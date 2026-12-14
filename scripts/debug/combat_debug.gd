@@ -27,6 +27,9 @@ var _mode: StringName = CombatWheelController.MODE_TOWER
 var _debug_hotkeys: bool = true
 var _anim_elapsed: float = 0.0
 var _debug_controls: Array[Control] = []
+# D03: when set (inventory debug "Test fight"), the Warden is built from the loadout's derived
+# stats and the fight uses the loadout's own consumable strip, so used items stay used.
+var _loadout: RefCounted = null
 
 var _seed_box: SpinBox
 var _mode_option: OptionButton
@@ -46,9 +49,15 @@ var _choice_row: HBoxContainer
 var _log_view: RichTextLabel
 
 
+func configure_loadout(registry: ContentRegistry, loadout: RefCounted) -> void:
+	_registry = registry
+	_loadout = loadout
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_registry.load_all()
+	if _loadout == null:
+		_registry.load_all()
 	_build_ui()
 	_start_fight()
 
@@ -165,6 +174,8 @@ func _build_ui() -> void:
 func _start_fight() -> void:
 	_mode = CombatWheelController.MODE_CRYPT if _mode_option.selected == 1 else CombatWheelController.MODE_TOWER
 	var warden: CombatantState = CombatantState.new(&"warden", "Warden", CombatantState.Team.PLAYER, _registry, {&"max_hp": 60.0, &"speed": 8.0})
+	if _loadout != null:
+		warden = _loadout.make_combatant()
 	var members: Array[CombatantState] = [warden]
 	var enemy_datas: Array[EnemyData] = []
 	var enemy_data: EnemyData = _registry.get_item(&"enemy_light_test") as EnemyData
@@ -181,9 +192,12 @@ func _start_fight() -> void:
 		if card != null:
 			cards.append(card)
 			cards.append(card)
-	_strip = Strip.new()
-	for slot: int in DEBUG_ITEMS.size():
-		_strip.set_slot(slot, "debug_item_%d" % slot, DEBUG_ITEMS[slot])
+	if _loadout != null:
+		_strip = _loadout.strip
+	else:
+		_strip = Strip.new()
+		for slot: int in DEBUG_ITEMS.size():
+			_strip.set_slot(slot, "debug_item_%d" % slot, DEBUG_ITEMS[slot])
 	_session = CombatSession.new()
 	_session.defer_enemy_turns = true
 	_session.setup(_registry, members, enemy_datas, cards, int(_seed_box.value), _mode == CombatWheelController.MODE_TOWER)
@@ -292,6 +306,8 @@ func _refresh_actions() -> void:
 			text_value += " (%.0f)" % CombatSession.WHEEL_STRIKE_DAMAGE
 		elif entry["action"] == &"guard":
 			text_value += " (%.0f block)" % CombatSession.WHEEL_GUARD_BLOCK
+		elif entry["action"] == &"flee" and entry["enabled"]:
+			text_value += " (%d%%)" % roundi(float(entry["chance"]) * 100.0)
 		if entry["matches_tile"]:
 			text_value += " *tile*"
 		if not entry["enabled"]:

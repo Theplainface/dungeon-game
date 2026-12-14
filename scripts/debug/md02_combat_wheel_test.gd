@@ -274,7 +274,16 @@ func _test_flee() -> void:
 	var c: CombatWheelController = _make([&"gw_strike"])
 	_check("Flee enabled in the Tower", c.action_info(&"flee")["enabled"])
 	_check("Tower wheel has a Flee tile", c.session.wheel.tile_count() == 6)
+	_check("Flee shows its chance (50% at baseline speed 8, D03)", is_equal_approx(float(c.action_info(&"flee")["chance"]), 0.5))
 	_check("Flee resolves", c.select_action(&"flee")["ok"] and c.state == S.RESOLVING)
+	# D03: Flee is a seeded roll now, so keep trying until it works (deterministic per seed).
+	var attempts: int = 1
+	c.settle_all()
+	while c.session.outcome == &"" and attempts < 30:
+		if c.state == S.CHOOSE_ACTION:
+			c.select_action(&"flee")
+			attempts += 1
+		c.settle_all()
 	_check("Flee sets outcome fled and forfeits rewards", c.session.outcome == &"fled" and c.session.rewards_forfeited)
 	c.settle_all()
 	_check("after fleeing the fight is ENDED", c.state == S.ENDED and _reason(c.select_action(&"strike")) == &"combat_over")
@@ -293,7 +302,10 @@ func _test_flee() -> void:
 		var encounter: Vector2i = _walk_to_encounter(run)
 		_check("spire run reaches an encounter", run.combat != null)
 		if run.combat != null:
-			run.combat.flee()
+			var tries: int = 0
+			while run.combat.outcome == &"" and tries < 30:
+				run.combat.flee()
+				tries += 1
 			_check("spire finish_combat returns fled", run.finish_combat() == &"fled")
 			_check("fled: not defeated, no loot, encounter not cleared", not run.defeated and run.loot_ids().is_empty() and not run.cleared_cells().has(encounter))
 
@@ -471,8 +483,12 @@ func _test_debug_scenes() -> void:
 	var pc: CombatWheelController = panel._controller
 	_check("spire panel uses a Tower controller", pc != null and pc.mode == CombatWheelController.MODE_TOWER and pc.action_info(&"flee")["enabled"])
 	_check("spire panel Continue disabled during the fight", panel._continue_button.disabled)
-	panel._on_action(&"flee")
-	panel._process(1.0)
+	for attempt: int in 30:
+		if pc.state == S.ENDED:
+			break
+		panel._on_action(&"flee")
+		for step: int in 8:
+			panel._process(1.0)
 	_check("spire panel: Flee ends the fight and enables Continue", pc.state == S.ENDED and not panel._continue_button.disabled)
 	var closed: Array = []
 	panel.combat_closed.connect(func() -> void: closed.append(true))

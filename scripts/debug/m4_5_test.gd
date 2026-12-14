@@ -13,7 +13,7 @@ func _check(label: String, condition: bool) -> void:
 func _run() -> void:
 	var registry: ContentRegistry = ContentRegistry.new()
 	registry.load_all()
-	_check("registry finds the enemy", registry.has_item(&"enemy_light_test") and registry.item_count() == 16)
+	_check("registry finds the enemy", registry.has_item(&"enemy_light_test") and registry.item_count() == 22)  # 16 + 6 D03 equipment items
 	_check("registry validation is clean", registry.validate().is_empty())
 
 	var data: EnemyData = registry.get_item(&"enemy_light_test") as EnemyData

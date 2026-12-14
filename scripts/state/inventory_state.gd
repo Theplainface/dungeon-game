@@ -42,6 +42,51 @@ func place(instance_id: String, item_id: String, cell: Vector2i, size: Vector2i 
 	return true
 
 
+## D03: moves (and optionally resizes, for rotation) an item. Validated like place();
+## on failure nothing changes. Durability and origin are kept.
+func move(instance_id: String, cell: Vector2i, size: Vector2i) -> bool:
+	var index: int = _index_of(instance_id)
+	if index < 0:
+		return false
+	var trial: Array = to_dict()["grid"]
+	trial[index]["cell"] = [cell.x, cell.y]
+	trial[index]["size"] = [size.x, size.y]
+	if not _validate_grid(trial).is_empty():
+		return false
+	placements[index]["cell"] = [cell.x, cell.y]
+	placements[index]["size"] = [size.x, size.y]
+	return true
+
+
+## D03: takes an item out of the grid (unequips it). Returns its record, or {} if missing.
+func remove(instance_id: String) -> Dictionary:
+	var index: int = _index_of(instance_id)
+	if index < 0:
+		return {}
+	var record: Dictionary = placements[index]
+	placements.remove_at(index)
+	return record
+
+
+## D03 debug/test hook only: there is no repair system in the demo (D00 Q08).
+func set_durability(instance_id: String, value: int) -> bool:
+	var index: int = _index_of(instance_id)
+	if index < 0 or value < 0 or value > int(placements[index]["max_durability"]):
+		return false
+	placements[index]["durability"] = value
+	return true
+
+
+## D03: re-adds a removed record unchanged (keeps durability and origin). Validated like place().
+func restore_record(record: Dictionary) -> bool:
+	var trial: Array = to_dict()["grid"]
+	trial.append(record.duplicate(true))
+	if not _validate_grid(trial).is_empty():
+		return false
+	placements.append(record.duplicate(true))
+	return true
+
+
 func has_instance(instance_id: String) -> bool:
 	return _index_of(instance_id) >= 0
 

@@ -12,10 +12,16 @@ extends RefCounted
 # - defer_enemy_turns = true (set before setup) makes enemies act one at a time through
 #   run_next_enemy_turn(), so CombatWheelController can show each action before the next.
 # - use_item() and flee() back the Item and Flee wheel actions. Nothing here is timed.
+# D03 addition (Josh: Flee must not always work):
+# - flee() rolls against flee_chance() using an RNG seeded from the fight seed, so the same
+#   seed and the same choices always give the same result. A failed attempt uses the turn
+#   (enemies act) and logs "Flee failed (NN%).". Success ends the fight as before.
 
 const WHEEL_STRIKE_DAMAGE: float = 5.0
 const WHEEL_GUARD_BLOCK: float = 4.0
 const MAX_AUTO_STEPS: int = 50
+const Stats = preload("res://scripts/stats/derived_stats.gd")
+const FLEE_SEED_SALT: int = 7919
 
 var party: Party = Party.new()
 var enemies: Array[EnemyUnit] = []
@@ -27,6 +33,10 @@ var outcome: StringName = &""
 # Outcomes: &"" (ongoing), &"victory", &"defeat", &"fled" (Tower only, rewards forfeited).
 var rewards_forfeited: bool = false
 var defer_enemy_turns: bool = false
+## Last Flee attempt: {"chance", "roll", "success"} (empty until someone tries).
+var last_flee: Dictionary = {}
+
+var _flee_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _runner: EffectRunner = EffectRunner.new()
 
@@ -37,6 +47,8 @@ func setup(registry: ContentRegistry, members: Array[CombatantState], enemy_data
 	log_lines.clear()
 	outcome = &""
 	rewards_forfeited = false
+	last_flee = {}
+	_flee_rng.seed = hash([seed_value, FLEE_SEED_SALT])
 	for member: CombatantState in members:
 		party.add_member(member)
 	for data: EnemyData in enemy_datas:
@@ -123,13 +135,31 @@ func use_item(effect: EffectData, label: String, target: CombatantState = null) 
 
 
 # Ends the fight as &"fled". The mode rules (Tower only, not bosses) live in CombatWheelController.
+# Returns true when an attempt was made (check outcome or last_flee for the result).
 func flee() -> bool:
 	if not can_act():
 		return false
-	_log("%s flees. This encounter's rewards are forfeited." % queue.current().display_name)
+	var chance: float = flee_chance()
+	var roll: float = _flee_rng.randf()
+	last_flee = {"chance": chance, "roll": roll, "success": roll < chance}
+	if not last_flee["success"]:
+		_log("Flee failed (%d%%)." % roundi(chance * 100.0))
+		_finish_action()
+		return true
+	_log("%s flees (%d%%). This encounter's rewards are forfeited." % [queue.current().display_name, roundi(chance * 100.0)])
 	outcome = &"fled"
 	rewards_forfeited = true
 	return true
+
+
+# Chance for the player whose turn it is (or the first party member), from their speed.
+func flee_chance() -> float:
+	var actor: CombatantState = queue.current()
+	if actor == null or actor.team != CombatantState.Team.PLAYER:
+		actor = party.members[0] if not party.members.is_empty() else null
+	if actor == null:
+		return Stats.FLEE_BASE_CHANCE
+	return Stats.flee_chance_for_speed(actor.speed())
 
 
 func living_enemies() -> Array[CombatantState]:

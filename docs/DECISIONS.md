@@ -129,3 +129,18 @@ Josh accepted D02 on 2026-12-14 after a passing manual check. Details: docs/demo
 - D-060: Item uses one consumable from the D01 3-slot strip and removes it when the action commits (not when the menu opens). Effects come from a placeholder catalog (Minor Tonic heal 12, Smoke Vial block 8, Ember Flask damage 8) until D03 adds item content. Item actions match the ITEM tile.
 - D-061: Damage from Strike, cards and items asks for a target when two or more enemies are alive; with one, it is chosen automatically. Block and heal always target the user.
 - D-062: Enemy telegraphs are exposed as data (`enemy_intents()`). Enemies act one at a time, each as its own resolution step, so the player can follow what happened.
+
+## D03 stats, equipment and bounded inventory (2026-12-14)
+
+Josh accepted D03 on 2026-12-14 after a passing manual check (all 12 steps). Details are in docs/demo-plan/D03-INVENTORY.md. The proposed defaults for the seven open questions stand (rectangles only; placeholder formulas and 5/5/5 base, balanced in D05; Luck feeds only the unused crit; attributes floor at 0; out-of-grid drops snap back; starter kit tuned in D05; Flee 50% + 3%/Agility above 5, clamped 10–90%, no extra failure cost) unless he overrides them.
+
+- D-063: Demo items are rectangles (`size`), which matches the D01 record (`cell` + `size`) with no schema change. Rotating swaps width and height. Other shapes (L, T and so on) are deferred.
+- D-064: Base attributes are fixed at 5/5/5 in the demo (no upgrades). Placeholder formulas: max HP = 40 + 4×Endurance, speed = 3 + Agility, crit = 1%×Luck. Totals below 0 count as 0. Base values reproduce the old 60 HP / speed 8.
+- D-065: Luck's crit chance is carried into combat but unused until a later milestone adds crits.
+- D-066: Stats are recomputed from the grid on every read. Placing an item equips it and removing it unequips it. An item at 0 durability stays equipped but gives no bonus.
+- D-067: Combat reads stats only through `Loadout.make_combatant()` (derived values). It never sees attributes or items.
+- D-068: The Aquarium slot is UI-only. It rejects everything with "The Aquarium slot has no function in this demo." and stores no data.
+- D-069: The Tower state owns the loadout, and the starter kit (4 items, 3 consumables) is Tower-only. A Crypt run starts empty. The death rule recomputes stats. The Spire run is wired to the loadout in D08, not here.
+- D-070: Edits return a named reason and change nothing when rejected. In the demo, dropping an item outside the grid snaps it back, and there is no discard.
+- D-071: Flee is a chance, not a guarantee (Josh). Numbers (default, accepted with D03): 50% + 3% per Agility above 5, clamped to 10–90%, rolled with an RNG seeded from the fight seed. A failure uses the turn (enemies act) and logs "Flee failed (NN%)". Success is unchanged from D-059. It stays Tower-only and is never allowed against bosses. The wheel shows the chance.
+
