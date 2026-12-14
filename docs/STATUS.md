@@ -251,3 +251,11 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - The D01 test now has 148 checks, 0 failures locally. It adds coverage for the death rule and the separate strip.
 - Still open for Josh: whether quitting mid-floor should also drop pickups; whether the 0-durability rule is right; the penalty value is tuned in D05.
 - Next decision ID: D-054.
+
+## D01 accepted (2026-12-14, 00:50 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh accepted D01 (D-046–D-053). He confirmed: "save and quit" keeps everything wherever you quit; a 0-durability item stays equipped with its bonus disabled until repaired after the demo. Abandon follows the death rule. The 50% death penalty is tuned in D05.
+- D04: Moonlit Pixel accepted; Josh called a2-menu "perfect" and asked to revisit the tower's scale after the demo (it should read larger). Recorded in PR #4.
+- Next decision ID: D-056 (D-054 unused; D-055 is the D04 style decision).

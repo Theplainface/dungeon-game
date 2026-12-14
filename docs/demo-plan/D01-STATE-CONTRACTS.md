@@ -1,6 +1,6 @@
 # D01: State and persistence contracts
 
-Prepared 2026-12-14 on branch `d01/state-contracts`. Status: proposed, pending Josh's D01 acceptance. It implements D00 (D-044) rules Q03a, Q04a, Q06a and Q21, plus Josh's D01 answers of 2026-12-14. Those answers amend Q04a for death, make durability real data, and move consumables into a separate strip. New choices are logged as D-046–D-053 in docs/DECISIONS.md.
+Prepared 2026-12-14 on branch `d01/state-contracts`. Status: accepted by Josh 2026-12-14. It implements D00 (D-044) rules Q03a, Q04a, Q06a and Q21, plus Josh's D01 answers of 2026-12-14. Those answers amend Q04a for death, make durability real data, and move consumables into a separate strip. New choices are logged as D-046–D-053 in docs/DECISIONS.md.
 
 D01 is design plus a small reference implementation (`scripts/state/`) with tests. Nothing here is wired into the menu or the modes yet. The player-facing save flow is D08.
 
@@ -77,8 +77,8 @@ Items by end reason (`TowerState.END_RULES`, D-052):
 | End reason | Run pickups (grid and strip) | Items entered with | Status |
 |---|---|---|---|
 | Death | Dropped | Kept; each loses `DEATH_DURABILITY_PENALTY_FRACTION` × max durability (placeholder 50%, balance TBD), minimum 0 | Josh-directed; amends D00 Q04a |
-| Abandon | Dropped | Kept with the same durability loss | Proposed default (same as death) |
-| Quit (save and quit) | Kept; they become entered-with items for the next climb | Kept, no durability loss | Proposed default |
+| Abandon | Dropped | Kept with the same durability loss | Default (same as death), accepted with D01 |
+| Quit (save and quit) | Kept; they become entered-with items for the next climb | Kept, no durability loss | Confirmed by Josh 2026-12-14 |
 | Crash | Restored exactly | Restored exactly | Q03a |
 
 "Run pickup" means any grid item or consumable whose `origin.run_id` equals the current run id. Profile cards and relics are never touched by any end path.
@@ -119,7 +119,7 @@ Rules:
 - Placing an item in the grid equips it. Placements must stay inside 8 × 9, can't overlap, and need unique instance ids.
 - `origin` records the run (`run_id`) and floor that picked the item up. The starting kit uses `"starter"`. This tag drives the death rule.
 - `durability` (0 to `max_durability`) is real data in schema 1 (D-052). In the demo it only goes down, because repairs are deferred (D00).
-- At 0 durability the item stays in the grid but its stat bonus is disabled until it is repaired after the demo (proposed, D-052). `bonus_item_ids()` lists only items whose bonus applies. D03 reads it.
+- At 0 durability the item stays in the grid but its stat bonus is disabled until it is repaired after the demo (confirmed, D-052). `bonus_item_ids()` lists only items whose bonus applies. D03 reads it.
 - The Aquarium slot has no function, so it has no data.
 
 ## Consumable strip (3 slots, Q06a)
@@ -182,10 +182,8 @@ Durability is no longer a hook; it is live data (D-052). Repairs stay deferred. 
 
 The test covers: Crypt save/resume round trip; Tower post-boss backup and exact crash restore, including mid-combat and mid-write; the shuffle for quit, death and abandon (floors and HP reset, profile kept; quit keeps pickups, death and abandon drop them); the death rule (pickups dropped from grid and strip, entered-with items kept with a 50% durability loss, 0-durability items kept but with no bonus, profile untouched); the separate consumable strip; shuffle after the checkpoint; new-run reset; corrupt and invalid-payload files falling back to the last valid checkpoint without deletion; schema version checks; and a SHA-256 check that real `user://run_save.json`, `user://settings.cfg` and `user://saves/*` are unchanged.
 
-## Open questions for Josh
+## Remaining open item
 
-1. Quit and abandon: the current defaults are that abandon follows the death rule (pickups dropped, durability loss) and "save and quit" keeps everything, wherever you quit. Should quitting mid-floor (away from home base) also drop pickups?
-2. 0 durability: since nothing can be repaired in the demo, the proposed rule is that a broken item stays equipped but gives no stat bonus. Is that right?
-3. Balance: the death penalty is a placeholder 50% of max durability (`DEATH_DURABILITY_PENALTY_FRACTION`). It gets tuned in D05.
+- Balance: the death penalty is a placeholder 50% of max durability (`DEATH_DURABILITY_PENALTY_FRACTION`). It gets tuned in D05.
 
-Answered 2026-12-14: the consumable strip is separate from the grid at the bottom-left of the screen; death drops run pickups and costs entered-with items durability; a Crypt run starts with an empty inventory; there is one Crypt run at a time.
+Answered 2026-12-14: the consumable strip is separate from the grid at the bottom-left of the screen; death drops run pickups and costs entered-with items durability; a Crypt run starts with an empty inventory; there is one Crypt run at a time. Also answered 2026-12-14: "save and quit" keeps everything wherever you quit, and a 0-durability item stays equipped with its bonus disabled until repaired after the demo.
