@@ -1,0 +1,426 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/d04/d04_pixel_benchmark.gd" id="1_ktgq5"]
+[ext_resource type="Texture2D" path="res://assets/d04/room_crypt.png" id="2_txcw5"]
+[ext_resource type="Texture2D" path="res://assets/d04/spark_3.png" id="3_qrltr"]
+[ext_resource type="Texture2D" path="res://assets/d04/beetle_idle_0.png" id="4_aau64"]
+[ext_resource type="Texture2D" path="res://assets/d04/beetle_idle_1.png" id="5_ntra5"]
+[ext_resource type="Texture2D" path="res://assets/d04/beetle_idle_2.png" id="6_rcw1s"]
+[ext_resource type="Texture2D" path="res://assets/d04/beetle_idle_3.png" id="7_muav0"]
+[ext_resource type="Texture2D" path="res://assets/d04/gravewarden_idle_0.png" id="8_a0627"]
+[ext_resource type="Texture2D" path="res://assets/d04/gravewarden_idle_1.png" id="9_qtnga"]
+[ext_resource type="Texture2D" path="res://assets/d04/gravewarden_idle_2.png" id="10_yevmn"]
+[ext_resource type="Texture2D" path="res://assets/d04/gravewarden_idle_3.png" id="11_4xokx"]
+[ext_resource type="Texture2D" path="res://assets/d04/card_bulwark.png" id="12_de7uw"]
+[ext_resource type="Texture2D" path="res://assets/d04/menu_a2.png" id="13_nw0xv"]
+[ext_resource type="Texture2D" path="res://assets/d04/spark_5.png" id="14_jiaav"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_mugfs"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_e1xm7"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ur18i"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_aau64")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_ntra5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_rcw1s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_muav0")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_lbdfo"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_va17v"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_rglkl"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_a0627")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_qtnga")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_yevmn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_4xokx")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 3.0
+}]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_muobh"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_4k1vl"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_5k55o"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_gimhw"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_hnv78"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_6brek"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_5rfrh"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_25ir5"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_kpnhg"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_eq8qn"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_aotut"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_aeg67"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_tr12i"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_65t3w"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_d8n8j"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_nj0pn"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[node name="D04PixelBenchmark" type="Control" unique_id=933808944]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_ktgq5")
+
+[node name="Letterbox" type="ColorRect" parent="." unique_id=1143200591]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="StageContainer" type="SubViewportContainer" parent="." unique_id=395773202]
+texture_filter = 1
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+
+[node name="Stage" type="SubViewport" parent="StageContainer" unique_id=307867327]
+snap_2d_transforms_to_pixel = true
+snap_2d_vertices_to_pixel = true
+canvas_item_default_texture_filter = 0
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="CombatView" type="Node2D" parent="StageContainer/Stage" unique_id=1985790332]
+
+[node name="Room" type="Sprite2D" parent="StageContainer/Stage/CombatView" unique_id=1723598344]
+texture = ExtResource("2_txcw5")
+centered = false
+
+[node name="MoonDust" type="CPUParticles2D" parent="StageContainer/Stage/CombatView" unique_id=1649894806]
+material = SubResource("CanvasItemMaterial_mugfs")
+position = Vector2(350, 170)
+amount = 24
+texture = ExtResource("3_qrltr")
+lifetime = 7.0
+preprocess = 7.0
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(40, 80)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 1.0
+initial_velocity_max = 4.0
+color = Color(0.78431374, 0.827451, 0.8784314, 0.45)
+color_ramp = SubResource("Gradient_e1xm7")
+
+[node name="Beetle" type="AnimatedSprite2D" parent="StageContainer/Stage/CombatView" unique_id=331942805]
+position = Vector2(396, 178)
+sprite_frames = SubResource("SpriteFrames_ur18i")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+
+[node name="CrystalGlow" type="CPUParticles2D" parent="StageContainer/Stage/CombatView" unique_id=2025373160]
+material = SubResource("CanvasItemMaterial_lbdfo")
+position = Vector2(482, 196)
+amount = 10
+texture = ExtResource("3_qrltr")
+lifetime = 2.5
+preprocess = 2.5
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(18, 10)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 3.0
+initial_velocity_max = 8.0
+color = Color(0.63529414, 0.3019608, 1, 0.8)
+color_ramp = SubResource("Gradient_va17v")
+
+[node name="Gravewarden" type="AnimatedSprite2D" parent="StageContainer/Stage/CombatView" unique_id=1107759319]
+position = Vector2(40, 182)
+sprite_frames = SubResource("SpriteFrames_rglkl")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+
+[node name="LanternEmbers" type="CPUParticles2D" parent="StageContainer/Stage/CombatView" unique_id=408690073]
+material = SubResource("CanvasItemMaterial_muobh")
+position = Vector2(156, 288)
+amount = 6
+texture = ExtResource("3_qrltr")
+lifetime = 1.6
+preprocess = 1.6
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(3, 3)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 2.0
+initial_velocity_max = 6.0
+color = Color(0.9411765, 0.5411765, 0.22745098, 0.9)
+color_ramp = SubResource("Gradient_4k1vl")
+
+[node name="HealthBar" type="Node2D" parent="StageContainer/Stage/CombatView" unique_id=1658985934]
+position = Vector2(10, 10)
+
+[node name="Frame" type="ColorRect" parent="StageContainer/Stage/CombatView/HealthBar" unique_id=1883077058]
+offset_right = 104.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.02745098, 0.023529412, 0.05882353, 1)
+
+[node name="Back" type="ColorRect" parent="StageContainer/Stage/CombatView/HealthBar" unique_id=475103349]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 102.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.22745098, 0.2, 0.4, 1)
+
+[node name="Fill" type="ColorRect" parent="StageContainer/Stage/CombatView/HealthBar" unique_id=1879716165]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 80.0
+offset_bottom = 8.0
+mouse_filter = 2
+color = Color(0.6117647, 0.18431373, 0.16470589, 1)
+
+[node name="Shine" type="ColorRect" parent="StageContainer/Stage/CombatView/HealthBar" unique_id=2008089943]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 80.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(0.8509804, 0.3137255, 0.2901961, 1)
+
+[node name="CardBulwark" type="Sprite2D" parent="StageContainer/Stage/CombatView" unique_id=1450379722]
+position = Vector2(566, 248)
+texture = ExtResource("12_de7uw")
+centered = false
+
+[node name="MenuView" type="Node2D" parent="StageContainer/Stage" unique_id=1968003915]
+visible = false
+
+[node name="Backdrop" type="Sprite2D" parent="StageContainer/Stage/MenuView" unique_id=2020589708]
+texture = ExtResource("13_nw0xv")
+centered = false
+
+[node name="FarGreen" type="CPUParticles2D" parent="StageContainer/Stage/MenuView" unique_id=1515409625]
+material = SubResource("CanvasItemMaterial_5k55o")
+position = Vector2(320, 200)
+amount = 36
+texture = ExtResource("3_qrltr")
+lifetime = 8.0
+preprocess = 8.0
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(320, 180)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 1.0
+initial_velocity_max = 4.0
+color = Color(0.29803923, 0.8784314, 0.5411765, 0.55)
+color_ramp = SubResource("Gradient_gimhw")
+
+[node name="FarPurple" type="CPUParticles2D" parent="StageContainer/Stage/MenuView" unique_id=1095593089]
+material = SubResource("CanvasItemMaterial_hnv78")
+position = Vector2(320, 200)
+amount = 36
+texture = ExtResource("3_qrltr")
+lifetime = 8.0
+preprocess = 8.0
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(320, 180)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 1.0
+initial_velocity_max = 4.0
+color = Color(0.63529414, 0.3019608, 1, 0.55)
+color_ramp = SubResource("Gradient_6brek")
+
+[node name="FarOrange" type="CPUParticles2D" parent="StageContainer/Stage/MenuView" unique_id=57322714]
+material = SubResource("CanvasItemMaterial_5rfrh")
+position = Vector2(320, 200)
+amount = 36
+texture = ExtResource("3_qrltr")
+lifetime = 8.0
+preprocess = 8.0
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(320, 180)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 1.0
+initial_velocity_max = 4.0
+color = Color(0.9411765, 0.5411765, 0.22745098, 0.55)
+color_ramp = SubResource("Gradient_25ir5")
+
+[node name="NearGreen" type="CPUParticles2D" parent="StageContainer/Stage/MenuView" unique_id=662267850]
+material = SubResource("CanvasItemMaterial_kpnhg")
+position = Vector2(320, 200)
+amount = 10
+texture = ExtResource("14_jiaav")
+lifetime = 5.0
+preprocess = 5.0
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(320, 180)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 4.0
+initial_velocity_max = 10.0
+color = Color(0.29803923, 0.8784314, 0.5411765, 1)
+color_ramp = SubResource("Gradient_eq8qn")
+
+[node name="NearPurple" type="CPUParticles2D" parent="StageContainer/Stage/MenuView" unique_id=1415210367]
+material = SubResource("CanvasItemMaterial_aotut")
+position = Vector2(320, 200)
+amount = 10
+texture = ExtResource("14_jiaav")
+lifetime = 5.0
+preprocess = 5.0
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(320, 180)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 4.0
+initial_velocity_max = 10.0
+color = Color(0.63529414, 0.3019608, 1, 1)
+color_ramp = SubResource("Gradient_aeg67")
+
+[node name="NearOrange" type="CPUParticles2D" parent="StageContainer/Stage/MenuView" unique_id=25261981]
+material = SubResource("CanvasItemMaterial_tr12i")
+position = Vector2(320, 200)
+amount = 10
+texture = ExtResource("14_jiaav")
+lifetime = 5.0
+preprocess = 5.0
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(320, 180)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 4.0
+initial_velocity_max = 10.0
+color = Color(0.9411765, 0.5411765, 0.22745098, 1)
+color_ramp = SubResource("Gradient_65t3w")
+
+[node name="CryptPlume" type="CPUParticles2D" parent="StageContainer/Stage/MenuView" unique_id=1212068544]
+material = SubResource("CanvasItemMaterial_d8n8j")
+position = Vector2(574, 330)
+amount = 14
+texture = ExtResource("3_qrltr")
+lifetime = 2.5
+preprocess = 2.5
+randomness = 0.5
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_rect_extents = Vector2(10, 6)
+direction = Vector2(0, -1)
+spread = 70.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 2.0
+initial_velocity_max = 6.0
+color = Color(0.63529414, 0.3019608, 1, 0.9)
+color_ramp = SubResource("Gradient_nj0pn")
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1983454295]
+layer = 10
+
+[node name="Readout" type="Label" parent="Hud" unique_id=1008157887]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_top = 8.0
+offset_right = -12.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.9098039, 0.8745098, 0.78431374, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "FPS --"
+horizontal_alignment = 2
