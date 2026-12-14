@@ -7,6 +7,11 @@ extends RefCounted
 # - Damage targets the first living opponent. Block, heal and stat effects target the actor.
 # - After every action (player or enemy) the wheel and the queue advance.
 # - Enemy turns resolve automatically using their telegraphed action (no tile bonus yet).
+# D02 additions (all optional, older callers are unchanged):
+# - Damage can name an explicit target; without one it hits the first living opponent.
+# - defer_enemy_turns = true (set before setup) makes enemies act one at a time through
+#   run_next_enemy_turn(), so CombatWheelController can show each action before the next.
+# - use_item() and flee() back the Item and Flee wheel actions. Nothing here is timed.
 
 const WHEEL_STRIKE_DAMAGE: float = 5.0
 const WHEEL_GUARD_BLOCK: float = 4.0
@@ -19,6 +24,9 @@ var wheel: TileWheel = TileWheel.new()
 var queue: TurnQueue = TurnQueue.new()
 var log_lines: Array[String] = []
 var outcome: StringName = &""
+# Outcomes: &"" (ongoing), &"victory", &"defeat", &"fled" (Tower only, rewards forfeited).
+var rewards_forfeited: bool = false
+var defer_enemy_turns: bool = false
 
 var _runner: EffectRunner = EffectRunner.new()
 
@@ -28,6 +36,7 @@ func setup(registry: ContentRegistry, members: Array[CombatantState], enemy_data
 	enemies.clear()
 	log_lines.clear()
 	outcome = &""
+	rewards_forfeited = false
 	for member: CombatantState in members:
 		party.add_member(member)
 	for data: EnemyData in enemy_datas:
@@ -44,7 +53,8 @@ func setup(registry: ContentRegistry, members: Array[CombatantState], enemy_data
 	queue = TurnQueue.new()
 	queue.build(roster)
 	_log("Fight starts (seed %d)." % seed_value)
-	_run_enemy_turns()
+	if not defer_enemy_turns:
+		_run_enemy_turns()
 
 
 func current_actor() -> CombatantState:
@@ -60,7 +70,7 @@ func can_act() -> bool:
 	return is_player_turn() and not deck.has_pending_overflow()
 
 
-func play_card(instance: CardInstance) -> bool:
+func play_card(instance: CardInstance, target: CombatantState = null) -> bool:
 	if not can_act() or not deck.hand.has(instance) or not instance.is_playable():
 		return false
 	var actor: CombatantState = queue.current()
@@ -70,13 +80,13 @@ func play_card(instance: CardInstance) -> bool:
 	deck.play(instance)
 	for ability: AbilityData in instance.card.abilities:
 		if ability != null and ability.effect != null:
-			_apply_effect(ability.effect, actor, multiplier)
+			_apply_effect(ability.effect, actor, multiplier, target)
 	_finish_action()
 	return true
 
 
-func wheel_strike() -> bool:
-	return _wheel_action(TileWheel.STRIKE, &"damage", WHEEL_STRIKE_DAMAGE, "Strike")
+func wheel_strike(target: CombatantState = null) -> bool:
+	return _wheel_action(TileWheel.STRIKE, &"damage", WHEEL_STRIKE_DAMAGE, "Strike", target)
 
 
 func wheel_guard() -> bool:
@@ -100,7 +110,48 @@ func resolve_overflow(instance: CardInstance) -> bool:
 	return true
 
 
-func _wheel_action(tag: StringName, kind: StringName, amount: float, label: String) -> bool:
+# Uses a consumable's effect. The caller removes the item from the strip. Item actions match the ITEM tile.
+func use_item(effect: EffectData, label: String, target: CombatantState = null) -> bool:
+	if not can_act() or effect == null:
+		return false
+	var actor: CombatantState = queue.current()
+	var multiplier: float = wheel.multiplier_for(TileWheel.ITEM)
+	_log("%s uses item %s%s." % [actor.display_name, label, _match_text(TileWheel.ITEM, multiplier)])
+	_apply_effect(effect, actor, multiplier, target)
+	_finish_action()
+	return true
+
+
+# Ends the fight as &"fled". The mode rules (Tower only, not bosses) live in CombatWheelController.
+func flee() -> bool:
+	if not can_act():
+		return false
+	_log("%s flees. This encounter's rewards are forfeited." % queue.current().display_name)
+	outcome = &"fled"
+	rewards_forfeited = true
+	return true
+
+
+func living_enemies() -> Array[CombatantState]:
+	var result: Array[CombatantState] = []
+	for unit: EnemyUnit in enemies:
+		if unit.combatant.is_alive():
+			result.append(unit.combatant)
+	return result
+
+
+# Runs exactly one enemy turn when defer_enemy_turns is on. Returns false if it is not an enemy's turn.
+func run_next_enemy_turn() -> bool:
+	if outcome != &"":
+		return false
+	var actor: CombatantState = queue.current()
+	if actor == null or actor.team == CombatantState.Team.PLAYER:
+		return false
+	_enemy_step(actor)
+	return true
+
+
+func _wheel_action(tag: StringName, kind: StringName, amount: float, label: String, target: CombatantState = null) -> bool:
 	if not can_act():
 		return false
 	var actor: CombatantState = queue.current()
@@ -109,7 +160,7 @@ func _wheel_action(tag: StringName, kind: StringName, amount: float, label: Stri
 	var effect: EffectData = EffectData.new()
 	effect.kind = kind
 	effect.amount = amount
-	_apply_effect(effect, actor, multiplier)
+	_apply_effect(effect, actor, multiplier, target)
 	_finish_action()
 	return true
 
@@ -120,7 +171,7 @@ func _match_text(tag: StringName, multiplier: float) -> String:
 	return ""
 
 
-func _apply_effect(effect: EffectData, actor: CombatantState, multiplier: float) -> void:
+func _apply_effect(effect: EffectData, actor: CombatantState, multiplier: float, target: CombatantState = null) -> void:
 	var targets: Array[CombatantState] = []
 	match effect.kind:
 		&"draw":
@@ -131,7 +182,9 @@ func _apply_effect(effect: EffectData, actor: CombatantState, multiplier: float)
 			return
 		&"damage":
 			var opponents: Array[CombatantState] = _opponents_of(actor)
-			if not opponents.is_empty():
+			if target != null and opponents.has(target):
+				targets.append(target)
+			elif not opponents.is_empty():
 				targets.append(opponents[0])
 		&"block", &"heal", &"modify_stat", &"raise_cap":
 			targets.append(actor)
@@ -166,7 +219,8 @@ func _finish_action() -> void:
 		return
 	wheel.advance()
 	queue.advance()
-	_run_enemy_turns()
+	if not defer_enemy_turns:
+		_run_enemy_turns()
 
 
 func _run_enemy_turns() -> void:
@@ -175,20 +229,27 @@ func _run_enemy_turns() -> void:
 		var actor: CombatantState = queue.current()
 		if actor == null or actor.team == CombatantState.Team.PLAYER:
 			break
-		var unit: EnemyUnit = _unit_for(actor)
-		if unit == null:
+		if _unit_for(actor) == null:
 			break
 		steps += 1
-		if unit.next_action != null:
-			_log("%s uses %s." % [actor.display_name, unit.next_action.display_name])
-		var opponents: Array[CombatantState] = []
-		opponents.assign(party.members)
-		_log_results(unit.act(_runner, opponents))
-		_check_outcome()
-		if outcome != &"":
-			break
-		wheel.advance()
+		_enemy_step(actor)
+
+
+func _enemy_step(actor: CombatantState) -> void:
+	var unit: EnemyUnit = _unit_for(actor)
+	if unit == null:
 		queue.advance()
+		return
+	if unit.next_action != null:
+		_log("%s uses %s." % [actor.display_name, unit.next_action.display_name])
+	var opponents: Array[CombatantState] = []
+	opponents.assign(party.members)
+	_log_results(unit.act(_runner, opponents))
+	_check_outcome()
+	if outcome != &"":
+		return
+	wheel.advance()
+	queue.advance()
 
 
 func _unit_for(combatant: CombatantState) -> EnemyUnit:

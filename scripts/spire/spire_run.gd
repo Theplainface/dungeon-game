@@ -84,6 +84,9 @@ func finish_combat() -> StringName:
 		rng.seed = ("%d:loot:%d:%d" % [_seed, _active_cell.x, _active_cell.y]).hash()
 		var table: DropTable = _registry.get_table(_definition.loot_table_id)
 		_loot.append(table.roll(rng))
+	elif outcome == &"fled":
+		# Fleeing (D02): no loot, the encounter stays uncleared and the run continues.
+		pass
 	else:
 		defeated = true
 	combat = null
