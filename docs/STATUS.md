@@ -228,3 +228,14 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - D-045: C0 closed. **M9 closed with carries**; **M10 retired into the D-track**. Carries: exported glossary and exported-panel test → D10; dwell/living presentation and music → D07; Stats/Inventory → D03; main-scene promotion → D09/D10.
 - Next: D01 (state/data and persistence contracts) and D04 (visual benchmark) run in parallel on separate branches. D04 needs one style approval from Josh before it scales up.
 - Next decision ID: D-046.
+
+## D01 state contracts on a branch (2026-12-14, 01:00 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Branch `d01/state-contracts` (from a9cfce5) adds docs/demo-plan/D01-STATE-CONTRACTS.md and a reference implementation in scripts/state/ (envelope, atomic store, profile, 8 × 9 inventory, Tower state, Tower recovery snapshot, Crypt run, save coordinator).
+- New test scripts/debug/md01_state_contracts_test.gd: 117 checks, 0 failures locally. It covers the Crypt round trip, the Tower post-boss backup and exact crash restore, the shuffle for quit/death/abandon, new-run reset, corrupt-file fallback without deletion, and schema checks. It uses isolated user://test_fixtures/d01 paths and hashes the real run_save.json/settings.cfg before and after.
+- Full local suite on Godot 4.7.2 headless: ALL TESTS PASSED (EditorScript batch 0 failures, every M9 SceneTree script 0 failures, panels 150/0, D01 117/0).
+- Decisions D-046–D-051 are proposed, pending Josh's D01 acceptance. Nothing is wired into the menu or modes; M9 saves are unchanged. menu_preview.gd and the main scene are untouched.
+- Open questions for Josh: are the consumable slots inside or beside the grid; is "death keeps all items" intended; does a Crypt run start with an empty inventory; is there one Crypt run at a time.
+- Next decision ID: D-052.
