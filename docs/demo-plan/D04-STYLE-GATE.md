@@ -1,8 +1,35 @@
-# D04 style gate: pick one direction
+# D04 style gate: Moonlit Pixel chosen
 
 Prepared 2026-12-14 on branch `d04/style-gate`. This is the first D04 batch only. Josh picks one style here; no full asset set is made until then.
 
 These are **concept stills, not game-ready assets**. A still cannot be animated, sliced or dropped into Godot as-is. After you pick, D04 rebuilds the chosen look as real sprites/models, an in-engine benchmark scene, and an export pipeline (roadmap D04 exit evidence).
+
+## Decision (D-055, 2026-12-14)
+
+Josh chose **Direction A, "Moonlit Pixel"**: moody pixel art focused on luminescence. He likes the pixel texture of `a-benchmark.jpg` and liked `a-menu.jpg`. His refinements:
+
+- **Menu composition:** use the tower layout from `b-menu.jpg` (a tiered tower on a hill, stairs up to the arched door, a broken arch at the left, the crypt mausoleum at the lower right), drawn in A's pixel texture, with **darker castle stone** (B's stone read too white).
+- **Luminescence:** particles and glows use **all three accents: green, purple and orange**.
+- **Current menu target:** `media/d04/a2-menu.jpg`, made from Josh's input. `a-menu.jpg` and `b-menu.jpg` stay in the repo as history.
+- **B and C are retired.** Their sections below are kept as a record only.
+
+ID note: D-055 is used on purpose. The D01 PR takes D-052 onward, so this skips ahead to avoid a clash.
+
+![A2 menu target](media/d04/a2-menu.jpg)
+
+### Josh's mood references (described only)
+
+These live in Josh's Google Drive. They are **not committed**, because this repo is public. They are inspiration only; nothing is copied from them.
+
+1. **Key mood:** a moonlit pixel-art night village with a stepped pyramid tower and a dithered moon. Near-black indigo with warm orange windows.
+2. A dithered pixel aurora cave in purple and blue.
+3. **Luminescence/particle reference:** a looping portal of glowing magenta and cyan particles.
+4. **Colour reference:** a purple-lit fantasy castle with a green mossy path and warm windows (purple + green + warm).
+5. **Interior lighting reference:** a candle-lit gothic corridor with purple haze.
+
+### Next D04 step
+
+Build an **in-engine pixel benchmark** in Godot. Contents: one crypt room, the Gravewarden idle animation, one enemy, the card frame, and the menu with layered green/purple/orange particles. It renders at the **640×360 base**, integer-scaled (nearest filter), and is measured against the Q13 target (≥100 FPS average at 1080p high on Josh's rig, checked at 720p/1080p/1440p/4K, windowed and fullscreen). Before any generated still becomes a sprite, it goes through a **hand-cleanup and palette-quantization pass** onto a true pixel grid.
 
 ## What each sheet shows
 
@@ -13,19 +40,22 @@ Each direction has two images in `docs/demo-plan/media/d04/`:
 
 The card title "BULWARK" is a placeholder word for the frame test, not an approved card (manuscript §10: no card designs are approved yet). The images were generated from text prompts only. The three reference screenshots were read for layout and mood, not fed to the generator and not copied.
 
-## Direction A: Moonlit Pixel
+## Direction A: Moonlit Pixel (chosen)
 
 ![A benchmark](media/d04/a-benchmark.jpg)
 ![A menu](media/d04/a-menu.jpg)
 
-- **Palette:** midnight navy `#0B1020`, slate `#3A4660`, moon silver `#C8D3E0`, bone `#E8DFC8`, ember `#E07A2E`, mana violet `#8A5CF6`, mana cyan `#5CE1E6`.
+- **Palette (updated by D-055):**
+  - Base: near-black indigo `#0B0A1A`, midnight navy `#0B1020`, dark castle stone `#1F1A3C`, slate `#3A4660`, moon silver `#C8D3E0`, bone `#E8DFC8`.
+  - Luminescent accents (particles, glows, windows): **moss green `#4CE08A`**, **mana purple `#A24DFF`** and **ember orange `#F08A3A`**, plus mana cyan `#5CE1E6` for small highlights only.
+  - The hexes were sampled from the stills and rounded. They are starting values, locked during the quantization pass.
 - **Line/shading:** hard pixels with no anti-aliasing, 1-pixel dark outlines on characters, 3-step cel shading, ordered dithering in shadows and light shafts.
 - **UI framing:** chunky carved-stone panels with a pixel bevel; cards on bone parchment with a stone rim.
 - **Godot mapping:** 2D sprites on a 640×360 base viewport (scales by whole numbers: ×2 at 720p, ×3 at 1080p, ×4 at 1440p, ×6 at 4K). Use `canvas_items` stretch with integer scaling and nearest filtering. Animation is frame-by-frame sprite sheets (AnimatedSprite2D). First-person grid exploration needs pre-drawn wall/depth layers, or a low-res 3D view rendered into the same 360p viewport. The 3D menu objects (D-041) would be pre-rendered sprites.
 - **Performance (Q13: ≥100 FPS at 1080p high):** the lightest of the three. Tiny textures, so the target is easy on Josh's rig.
 - **Production risk:** medium-high. The generator fakes pixel art: its "pixels" are not on a real grid and colours drift. Every asset needs manual cleanup to a true grid and palette, and every animation frame must be hand-made or heavily fixed. It's also the closest to the reference games' look, so it needs care to stay original.
 
-## Direction B: Ink and Moonlight
+## Direction B: Ink and Moonlight (retired)
 
 ![B benchmark](media/d04/b-benchmark.jpg)
 ![B menu](media/d04/b-menu.jpg)
@@ -37,7 +67,7 @@ The card title "BULWARK" is a placeholder word for the frame test, not an approv
 - **Performance:** light to moderate. The main cost is large textures (VRAM), not draw time. 100 FPS at 1080p is very likely.
 - **Production risk:** medium. This is the most natural fit for AI image generation, but keeping the Gravewarden consistent across poses is hard. Each character needs a locked model sheet and its parts split for rigging. The ink-shader exploration view needs a small spike.
 
-## Direction C: Lantern Low-Poly 3D
+## Direction C: Lantern Low-Poly 3D (retired)
 
 ![C benchmark](media/d04/c-benchmark.jpg)
 ![C menu](media/d04/c-menu.jpg)
@@ -51,11 +81,11 @@ The card title "BULWARK" is a placeholder word for the frame test, not an approv
 
 ## Shared notes
 
-- **Provenance:** all six images were generated on 2026-12-14 by Perplexity Computer's image generation tool, using the default image model (the tool did not report the exact model name) and text prompts only. They are AI-generated with no human-drawn source, and **they need a rights and terms review before any release use (D12)**. They are planning stills: don't ship them. Originals are 1672×941 PNG; the repo copies are JPEG at quality 85, each under 500 KB.
+- **Provenance:** the first six images were generated on 2026-12-14 by Perplexity Computer's image generation tool, using the default image model (the tool did not report the exact model name) and text prompts only. They are AI-generated with no human-drawn source, and **they need a rights and terms review before any release use (D12)**. They are planning stills: don't ship them. `a2-menu.jpg` was generated afterwards in the same project session from Josh's direction, with the same tool and the same rights caveat. The originals are 1672×941 PNG; the repo copies are JPEG at quality 85, each under 500 KB.
 - **Godot import:** `media/d04/.gdignore` keeps Godot from importing these stills, so they add no `.import` files or project load cost.
 - **Accessibility (Q14):** every direction must keep 13 px minimum text at 1080p and support the 80–150% UI scale. The thin filigree in C and the small pixel fonts in A need the most care.
 - **Not cut (Q22):** visual fidelity stays at the chosen bar, whichever you pick.
 
-## Reply
+## Reply (closed)
 
-**Reply: pick A, B or C (plus any tweaks).** For example: "B, but use C's warmer candle light" or "C, with more of a pixel UI". After you pick, D04 builds the in-engine benchmark in that style.
+Josh replied on 2026-12-14: **A, with the refinements recorded under Decision (D-055).**

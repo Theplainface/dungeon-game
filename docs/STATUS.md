@@ -268,3 +268,12 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Three directions: A Moonlit Pixel (2D pixel sprites), B Ink and Moonlight (painted 2D with ink lines), C Lantern Low-Poly 3D (stylized real-time 3D). Each has a combat benchmark and a black-background menu trial.
 - Waiting on Josh: pick A, B or C. No full asset set and no in-engine benchmark until then. The stills are not game-ready and need a D12 rights review.
 - No scripts/ or scenes/ changes. Next decision ID: D-046 (to record the style pick).
+
+## D04 style chosen: Moonlit Pixel (2026-12-14, 00:50 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- D-055: Josh picked Direction A, "Moonlit Pixel", with refinements: b-menu's tower composition drawn in A's pixel texture with darker stone, and green, purple and orange luminescent particles. a2-menu.jpg is the current menu target. B and C are retired. This ID skips ahead because D01 uses D-052+.
+- Josh's mood references stay in his Drive. The public repo describes them in words only.
+- Next D04 step: an in-engine pixel benchmark (one room, Gravewarden idle, one enemy, card frame, particle menu) at the 640×360 integer-scaled base, measured against Q13. AI stills need a hand-cleanup/palette-quantization pass first.
+- No scripts/ or scenes/ changes. Next free decision ID after this branch: D-056 (once D01's IDs are confirmed).
