@@ -158,3 +158,42 @@ Verification after integration: all 75 GDScript files validated with zero errors
 Read-only Git review: local main at 6bbdc63 (M8), staging area empty, five tracked modified files and fourteen untracked files. No fresh remote check was performed. The tracked diff does not include untracked menu file contents; both menu scripts were subsequently read, but the broader review remains incomplete. The batched scene/documentation/Adventure-diff inspection was truncated before the Adventure diff was visible. No staging, commit or push occurred in this slice.
 
 Remaining M9 work includes living presentation, coordinated music, functional supporting panels, basic settings and agreed save/load. Panorama quality/access-route issues remain. Next: finish the outstanding diff review and agree the next narrowly scoped implementation slice; do not mark M9 complete or promote the preview to the project main scene without approval.
+
+
+## M9 supporting panels and batched-workflow handoff (2026-12-10)
+
+This entry supersedes conflicting earlier M9 progress statements, not accepted design requirements. M9 remains open.
+
+- Settings/reduced-motion work and run-save/Continue work are already committed. Latest inspected local main: 705bf1f (Implement M9 run saves and menu Continue flow), preceded by 58b57a3 (persistent menu settings and reduced motion). User previously confirmed save/data-control behavior and push. This inspection did not freshly verify the remote.
+- Scroll Up/Down selection, Enter/click activation for Settings/Exit, and Cancel-default Exit confirmation were implemented and manually accepted by Josh. That earlier revision passed 91-script validation and a three-second windowless startup with exit 0 and zero errors/warnings.
+- Current additional slice: Folio reads the project glossary as an explicitly labeled development reference, not finalized world lore. Quests and Mods display truthful unavailable states; no quest system, folder scanning or mod execution was added. Stats and Inventory remain inactive and outside this slice pending data-source decisions.
+- Supporting panels block mode entry, Continue, Settings and Exit behind the modal; closing restores scroll-entry focus. Settings/Exit return-focus handling was also integrated. Main scene remains unchanged.
+- Independent verification of current revision: all 92 scripts validated with zero errors/warnings, not truncated. scenes/debug/m9_menu_panels_test.tscn ran windowless for five seconds: exit 0, zero errors/warnings; printed 30 checks, zero failures. These are targeted programmatic interaction checks, not full regression, end-to-end mouse/Escape testing, visual/rendering acceptance, or export verification.
+- Still pending for this slice: visual readability, glossary scrolling, mouse interaction, resize behavior, and relevant wider regression. Do not mark the panels manually accepted based on the earlier scroll/Exit acceptance. Folio currently reads docs/GLOSSARY.md at runtime; exported-build inclusion is not verified.
+- New workflow preference: complete coherent approved batches and independently test before one consolidated manual handoff; preserve exact connector approvals and protect real saves/settings. docs/AI-WORKFLOW.md records this. User supplied the external master prompt; revised v2.1 Word document was delivered in chat.
+- Latest read-only Git inspection: tracked diff --check passed (does not cover untracked contents). menu_preview.gd modified; workflow doc, panel test scene/script and several Godot .uid files untracked. No staging, commit, push or UID deletion performed. Do not assume all untracked UIDs belong to this slice.
+- Next: independently review/run applicable regression tests with isolated fixtures and required launch approval; finish this slice's review before requesting one consolidated visual pass. Preserve unsettled Stats/Inventory choices separately. Living presentation, coordinated music and unresolved presentation-quality/integration requirements are not closed by this handoff. No M9 completion/checklist closure or main-scene promotion is authorized.
+
+
+## M9 explicit supporting-panel Escape verification (2026-12-10)
+
+Supersedes earlier pending/failed synthetic Escape-test results for the current scripted supporting-panel implementation, not claims about physical OS keyboard delivery.
+
+- Earlier expanded harness runs produced 6 failures: synthetic Escape dismissal/focus restoration for each supporting panel. Both viewport injection into the native dialog and manual window_input signal emission failed. Installed-engine inspection found close-on-Escape enabled and no window_input signal connections on an unattached native AcceptDialog; emitting that signal was not a valid test of its internal native input handler. No physical-keyboard defect in the original native dialog was established.
+- Added scripts/menu/menu_support_panel.gd with explicit viewport-input Escape handling analogous to existing Settings behavior; native close behavior remains enabled. menu_preview.gd uses that subclass. The test now injects Escape with push_input and checks its ui_close_dialog mapping. Assertion failures now cause a nonzero process exit.
+- Full current-script validation before runtime: 93 scripts, zero errors/warnings, not truncated. Current runtime batch: panel tests 53 checks/zero failures; Continue regression 116 checks/zero failures. Both separate headless processes exited 0 with empty stderr and no reported timeout. Total: 169 checks. This is targeted menu regression, not a full-project regression run.
+- SHA-256/existence comparisons confirmed real user://run_save.json and user://settings.cfg unchanged across the runtime batch. Continue uses isolated fixtures; startup reads/applies existing preferences without saving changed settings.
+- Still pending: visual readability, mouse interaction, physical OS Escape delivery, resize/layout, glossary scrolling and exported glossary inclusion. Stats/Inventory scope remains unresolved. Main scene unchanged; M9 open. No staging, commit or push in this batch.
+
+
+## M9 panel scrolling verification and stopping point (2026-12-10)
+
+Read docs/AI-WORKFLOW.md alongside this status at session startup; the user prefers coherent implementation/test batches and a single consolidated manual acceptance pass after independent checks, subject to exact connector approvals.
+
+- Latest patch shortens the paper help line, explicitly enables supporting-text scrolling and resets scroll position to the top on panel opening. Four additional assertions check help-text width at design scale, overflow/scrollability, downward scroll and reset on reopening.
+- Current full validation: 93 scripts, zero errors/warnings, not truncated. Latest panel-test scene run: 57 checks, zero failures; exit 0, zero runtime errors/warnings. This includes the prior scripted Escape/focus and modal-blocking checks.
+- Continue regression last passed 116 checks before this final help-text/scroll-reset patch. Do not describe the 57+116 checks as a single latest batch; the final patch has not had Continue rerun. Earlier combined batch confirmed real run_save.json and settings.cfg unchanged by SHA-256/existence comparison. No fresh hash comparison was made in the latest game-run call.
+- Inspection found no export_presets.cfg. Folio reads res://docs/GLOSSARY.md at runtime; exported-build inclusion is unresolved. No export preset or export build was created. Project main scene remains scenes/m1/playground.tscn.
+- Remaining acceptance gaps: visual readability, mouse/click/wheel behavior, physical OS keyboard delivery and resize layout. Source inspection and headless geometry/scroll checks do not establish visual acceptance. No manual acceptance of the new supporting panels has been supplied.
+- Stop adding incidental scope. Next session should review the current slice, resolve its remaining independently testable gaps, and present one consolidated manual checklist only when appropriate. Keep Stats/Inventory data-source decisions, living presentation, music, asset quality and main-scene promotion separate. M9 remains open; roadmap completion checklist unchanged.
+- Changes remain uncommitted. Several generated .uid files were already untracked during inspection; do not delete or stage them indiscriminately. No staging, commit, push or fresh remote verification in this record.

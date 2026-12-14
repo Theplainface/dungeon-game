@@ -3,6 +3,8 @@ extends ConfirmationDialog
 
 signal settings_applied(settings: MenuSettings)
 
+var settings_path: String = MenuSettings.SETTINGS_PATH
+
 var _pending: MenuSettings
 var _volume: HSlider
 var _volume_label: Label
@@ -82,7 +84,7 @@ func _apply_pending() -> void:
 	_pending.master_muted = _muted.button_pressed
 	_pending.fullscreen = _fullscreen.button_pressed
 	_pending.reduced_motion = _reduced_motion.button_pressed
-	var error: Error = _pending.save_to_disk()
+	var error: Error = _pending.save_to_disk(settings_path)
 	if error != OK:
 		_error_label.text = "Could not save settings: %s. Retry Apply or Cancel." % error_string(error)
 		return

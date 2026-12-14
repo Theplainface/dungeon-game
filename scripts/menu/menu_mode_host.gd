@@ -2,6 +2,7 @@ extends Control
 ## Menu-owned prototype session. Standalone mode scenes remain unchanged.
 
 signal return_requested
+signal settings_requested
 
 const Store = preload("res://scripts/menu/menu_run_save_store.gd")
 const Envelope = preload("res://scripts/menu/menu_run_save_data.gd")
@@ -18,6 +19,8 @@ var _overwrite_prompt: ConfirmationDialog
 var _warning_prompt: AcceptDialog
 var _save_button: Button
 var _leaving: bool = false
+var _settings_open: bool = false
+var _settings_button: Button
 
 
 func _ready() -> void:
@@ -66,6 +69,7 @@ func _ready() -> void:
 	_return_prompt.confirmed.connect(_confirm_return)
 	_return_prompt.canceled.connect(_resume_mode)
 	_save_button = _return_prompt.add_button("Save and return", false, "save")
+	_settings_button = _return_prompt.add_button("Settings", false, "settings")
 	_return_prompt.custom_action.connect(_on_return_action)
 	add_child(_return_prompt)
 	_overwrite_prompt = ConfirmationDialog.new()
@@ -104,7 +108,7 @@ func _can_save() -> bool:
 
 
 func _ask_return() -> void:
-	if start_suspended or _leaving or _return_prompt.visible or _overwrite_prompt.visible or _warning_prompt.visible:
+	if start_suspended or _leaving or _settings_open or _return_prompt.visible or _overwrite_prompt.visible or _warning_prompt.visible:
 		return
 	_viewport.process_mode = Node.PROCESS_MODE_DISABLED
 	_viewport.gui_disable_input = true
@@ -112,26 +116,53 @@ func _ask_return() -> void:
 
 
 func _back_to_return() -> void:
+	_settings_button.disabled = not settings_requested.has_connections()
 	_save_button.disabled = not _can_save()
 	_return_prompt.dialog_text = "Save this session to the shared local slot, or discard it and leave the disk save unchanged.\nResume keeps the current session in memory."
 	if _save_button.disabled:
 		_return_prompt.dialog_text += "\nSaving is unavailable: the mode must support saving and be at a settled, non-combat point. Resume to finish movement or transitions."
 	_return_prompt.popup_centered(Vector2i(640, 220))
+	_return_prompt.get_cancel_button().grab_focus.call_deferred()
 
 
 func _resume_mode() -> void:
-	if start_suspended:
+	if start_suspended or _leaving or _settings_open:
 		return
 	_viewport.process_mode = Node.PROCESS_MODE_INHERIT
 	_viewport.gui_disable_input = false
 
 
 func _on_return_action(action: StringName) -> void:
+	if _settings_open:
+		return
 	if action == &"save":
 		_save_and_return(false)
+	elif action == &"settings":
+		_open_pause_settings()
+
+
+func _open_pause_settings() -> void:
+	if start_suspended or _leaving or _settings_open or not _return_prompt.visible or not settings_requested.has_connections():
+		return
+	_settings_open = true
+	_viewport.process_mode = Node.PROCESS_MODE_DISABLED
+	_viewport.gui_disable_input = true
+	_return_prompt.hide()
+	settings_requested.emit()
+
+
+func finish_settings() -> void:
+	if not _settings_open or _leaving:
+		return
+	_settings_open = false
+	_viewport.process_mode = Node.PROCESS_MODE_DISABLED
+	_viewport.gui_disable_input = true
+	_back_to_return()
 
 
 func _save_and_return(allow_overwrite: bool) -> void:
+	if _settings_open:
+		return
 	if not _can_save():
 		_show_save_error("Saving is unavailable. Resume and reach a settled, non-combat point.")
 		return
@@ -178,7 +209,7 @@ func _show_save_error(message: String) -> void:
 
 
 func _confirm_return() -> void:
-	if _leaving:
+	if _leaving or _settings_open:
 		return
 	_leaving = true
 	return_requested.emit()

@@ -36,6 +36,12 @@ var _drag_offset: float = 0.0
 var _opening: float = 0.0
 var _entry_prompt: ConfirmationDialog
 var _scroll_motion: Tween
+var _scroll_selection: int = 0
+var _exit_prompt: ConfirmationDialog
+const SupportPanel = preload("res://scripts/menu/menu_support_panel.gd")
+var _support_panel: AcceptDialog
+var _support_text: RichTextLabel
+var _scroll_help: Label
 
 
 func _ready() -> void:
@@ -76,7 +82,7 @@ func _ready() -> void:
 		label.add_theme_constant_override("shadow_offset_y", 0)
 		label.add_theme_constant_override("shadow_outline_size", 5)
 		_labels.append(label)
-	_text(_paper, "* proposed codex name / Settings active (S); other entries inactive", Vector2(38.0, 419.0), 15, INK)
+	_scroll_help = _text(_paper, "* working title | Up/Down + Enter | Stats/Inventory unavailable", Vector2(38.0, 419.0), 15, INK)
 	_handle = _rect(_canvas, Vector2(20.0, 143.0), Vector2(30.0, 474.0), Color(0.48, 0.33, 0.16))
 	_rect(_handle, Vector2(8.0, 190.0), Vector2(14.0, 85.0), GOLD)
 	_entry_prompt = ConfirmationDialog.new()
@@ -86,6 +92,26 @@ func _ready() -> void:
 	_entry_prompt.confirmed.connect(_enter_mode, CONNECT_DEFERRED)
 	_entry_prompt.exclusive = true
 	add_child(_entry_prompt)
+	_support_panel = SupportPanel.new()
+	_support_panel.title = "Record"
+	_support_panel.ok_button_text = "Close"
+	_support_panel.exclusive = true
+	_support_text = RichTextLabel.new()
+	_support_text.custom_minimum_size = Vector2(160.0, 100.0)
+	_support_text.bbcode_enabled = false
+	_support_text.scroll_active = true
+	_support_text.focus_mode = Control.FOCUS_ALL
+	_support_panel.add_child(_support_text)
+	_support_panel.visibility_changed.connect(_restore_scroll_focus)
+	add_child(_support_panel)
+	_exit_prompt = ConfirmationDialog.new()
+	_exit_prompt.title = "Exit game?"
+	_exit_prompt.dialog_text = "Quit the game? Existing disk saves and settings will be kept."
+	_exit_prompt.ok_button_text = "Exit game"
+	_exit_prompt.cancel_button_text = "Cancel"
+	_exit_prompt.exclusive = true
+	_exit_prompt.confirmed.connect(_confirm_exit)
+	add_child(_exit_prompt)
 	_load_error = AcceptDialog.new()
 	_load_error.title = "Could not continue saved run"
 	_load_error.exclusive = true
@@ -96,7 +122,9 @@ func _ready() -> void:
 	_continue_button.focus_mode = Control.FOCUS_NONE
 	_continue_button.pressed.connect(_continue_saved_run)
 	_canvas.add_child(_continue_button)
-	_labels[5].focus_mode = Control.FOCUS_ALL
+	for label: Label in _labels:
+		label.focus_mode = Control.FOCUS_ALL
+	_exit_prompt.visibility_changed.connect(_restore_scroll_focus)
 	_settings = MenuSettings.load_saved()
 	_settings_panel = SettingsPanel.new()
 	_settings_panel.settings_applied.connect(_on_settings_applied)
@@ -104,11 +132,16 @@ func _ready() -> void:
 	add_child(_settings_panel)
 	_settings.apply_runtime()
 	get_viewport().size_changed.connect(_fit)
+	get_window().size_changed.connect(_resize_support_panel)
 	_fit()
 	_refresh_scroll()
 
 
 func _input(event: InputEvent) -> void:
+	if _support_panel.visible:
+		return
+	if _exit_prompt.visible:
+		return
 	if _load_error.visible:
 		return
 	if _settings_panel.visible:
@@ -140,6 +173,15 @@ func _input(event: InputEvent) -> void:
 			_refresh_scroll()
 			get_viewport().set_input_as_handled()
 			return
+		if _opening >= 0.999 and not _dragging and not (_motion != null and _motion.is_running()):
+			if key.keycode == KEY_UP or key.keycode == KEY_DOWN:
+				_scroll_selection = posmod(_scroll_selection + (1 if key.keycode == KEY_DOWN else -1), _labels.size())
+				get_viewport().set_input_as_handled()
+				return
+			if key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER:
+				_activate_scroll_entry(_scroll_selection)
+				get_viewport().set_input_as_handled()
+				return
 		if key.keycode == KEY_S and _opening >= 0.999 and not _dragging and not (_motion != null and _motion.is_running()):
 			_open_settings()
 			get_viewport().set_input_as_handled()
@@ -178,10 +220,13 @@ func _input(event: InputEvent) -> void:
 			_center_landmark(button.position)
 			return
 		if button.button_index == MOUSE_BUTTON_LEFT:
-			if button.pressed and _opening >= 0.999 and not _dragging and _labels[5].visible_characters == _labels[5].text.length() and _labels[5].get_rect().has_point(_paper.get_local_mouse_position()):
-				_open_settings()
-				get_viewport().set_input_as_handled()
-				return
+			if button.pressed and _opening >= 0.999 and not _dragging:
+				for i: int in range(_labels.size()):
+					if _labels[i].get_rect().has_point(_paper.get_local_mouse_position()):
+						_scroll_selection = i
+						_activate_scroll_entry(i)
+						get_viewport().set_input_as_handled()
+						return
 			if button.pressed and _handle.get_rect().has_point(_canvas.get_local_mouse_position()) and not (_motion != null and _motion.is_running()):
 				_dragging = true
 				_drag_offset = _canvas.get_local_mouse_position().x - _handle.position.x
@@ -218,6 +263,8 @@ func _rotate(direction: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _support_panel.visible or _exit_prompt.visible:
+		return
 	if _settings_panel.visible:
 		return
 	if is_instance_valid(_active_mode):
@@ -228,6 +275,7 @@ func _process(_delta: float) -> void:
 		var local: Vector2 = _paper.get_local_mouse_position()
 		var exposed: bool = local.x >= 0.0 and local.x <= _paper.size.x and local.y >= 0.0 and local.y <= _paper.size.y
 		var hover: bool = exposed and label.visible_characters > 0 and label.get_rect().has_point(local)
+		hover = hover or (_opening >= 0.999 and label == _labels[_scroll_selection])
 		label.add_theme_color_override("font_color", Color(0.45, 0.25, 0.06) if hover else INK)
 		label.add_theme_color_override("font_shadow_color", Color(1.0, 0.83, 0.40, 0.7) if hover else Color.TRANSPARENT)
 
@@ -285,7 +333,7 @@ func _set_scroll_opening(value: float) -> void:
 
 
 func _enter_mode() -> void:
-	if is_instance_valid(_active_mode) or _load_error.visible:
+	if is_instance_valid(_active_mode) or _load_error.visible or _support_panel.visible or _exit_prompt.visible or _settings_panel.visible or _entry_prompt.visible:
 		return
 	_entry_prompt.hide()
 	_dragging = false
@@ -299,6 +347,7 @@ func _enter_mode() -> void:
 	_active_mode.save_path = save_path
 	_active_mode.mode_id = MenuRunSaveData.MODE_IDS[_index]
 	_active_mode.return_requested.connect(_return_to_menu, CONNECT_DEFERRED)
+	_active_mode.settings_requested.connect(_open_host_settings.bind(_active_mode))
 	_mode_layer.add_child(_active_mode)
 
 
@@ -314,9 +363,17 @@ func _return_to_menu() -> void:
 
 
 func _open_settings() -> void:
+	if _support_panel.visible or _exit_prompt.visible:
+		return
 	if is_instance_valid(_active_mode) or _settings_panel.visible or _entry_prompt.visible or _load_error.visible:
 		return
 	if _opening < 0.999 or _dragging or (_scroll_motion != null and _scroll_motion.is_running()) or (_motion != null and _motion.is_running()):
+		return
+	_settings_panel.open_with(_settings)
+
+
+func _open_host_settings(host: ModeHost) -> void:
+	if not is_instance_valid(_active_mode) or host != _active_mode or not host._settings_open or _settings_panel.visible:
 		return
 	_settings_panel.open_with(_settings)
 
@@ -326,11 +383,17 @@ func _on_settings_applied(settings: MenuSettings) -> void:
 
 
 func _on_settings_visibility_changed() -> void:
+	if not _settings_panel.visible and is_instance_valid(_active_mode) and _active_mode._settings_open:
+		_active_mode.finish_settings.call_deferred()
+		return
 	if not _settings_panel.visible and not is_instance_valid(_active_mode):
-		_labels[5].grab_focus.call_deferred()
+		_scroll_selection = 5
+		_restore_scroll_focus()
 
 
 func _continue_saved_run() -> void:
+	if _support_panel.visible or _exit_prompt.visible:
+		return
 	if is_instance_valid(_active_mode) or _settings_panel.visible or _entry_prompt.visible or _load_error.visible:
 		return
 	if _dragging or _opening > 0.001 or (_motion != null and _motion.is_running()) or (_scroll_motion != null and _scroll_motion.is_running()):
@@ -354,6 +417,7 @@ func _continue_saved_run() -> void:
 	candidate.mode_id = MenuRunSaveData.MODE_IDS[saved_index]
 	candidate.save_path = save_path
 	candidate.start_suspended = true
+	candidate.settings_requested.connect(_open_host_settings.bind(candidate))
 	candidate_layer.add_child(candidate)
 	var restored: Dictionary = candidate.restore_saved_run(envelope)
 	if not restored["ok"]:
@@ -379,3 +443,79 @@ func _show_load_error(message: String) -> void:
 	_canvas.show()
 	_load_error.dialog_text = message + "\n\nNo session was opened. The disk save was not changed. You can dismiss this message and start a new session."
 	_load_error.popup_centered(Vector2i(640, 220))
+
+func _activate_scroll_entry(index: int) -> void:
+	if _support_panel.visible:
+		return
+	if is_instance_valid(_active_mode) or _settings_panel.visible or _entry_prompt.visible or _load_error.visible or _exit_prompt.visible:
+		return
+	if _opening < 0.999 or _dragging or (_scroll_motion != null and _scroll_motion.is_running()) or (_motion != null and _motion.is_running()):
+		return
+	if index < 0 or index >= _labels.size():
+		return
+	if _labels[index].visible_characters != _labels[index].text.length():
+		return
+	_scroll_selection = index
+	if index == 0 or index == 3 or index == 4:
+		_open_support_panel(index)
+	elif index == 5:
+		_open_settings()
+	elif index == 6:
+		_exit_prompt.popup_centered(Vector2i(460, 180))
+		_exit_prompt.get_cancel_button().grab_focus()
+
+
+func _confirm_exit() -> void:
+	if not is_instance_valid(_active_mode):
+		get_tree().quit()
+
+
+func _open_support_panel(index: int) -> void:
+	match index:
+		0:
+			_support_panel.title = "Wayfarer's Folio — working title"
+			_support_text.text = "PROJECT GLOSSARY / DEMO REFERENCE\nThese are development terms, not finalized world lore.\n\n" + _read_glossary()
+		3:
+			_support_panel.title = "Quests"
+			_support_text.text = "Quest tracking is not available in this demo.\n\nThis panel does not imply an active quest log or a quest system."
+		4:
+			_support_panel.title = "Mods"
+			_support_text.text = "Player-installed modifications are not supported in this demo.\n\nNo mod folders are scanned and no third-party code is loaded or executed."
+		_:
+			return
+	_support_panel.popup_centered(Vector2i(320, 240))
+	_resize_support_panel()
+	_support_text.scroll_to_line.call_deferred(0)
+	_support_panel.get_ok_button().grab_focus()
+
+
+func _restore_scroll_focus() -> void:
+	if _support_panel.visible or _exit_prompt.visible or _settings_panel.visible or is_instance_valid(_active_mode) or _opening < 0.999:
+		return
+	_labels[_scroll_selection].grab_focus.call_deferred()
+
+
+func _resize_support_panel() -> void:
+	if not is_instance_valid(_support_panel) or not _support_panel.visible:
+		return
+	var parent_window: Window = get_window()
+	var available: Vector2i = parent_window.size
+	var decorations: Vector2i = _support_panel.get_size_with_decorations() - _support_panel.size
+	var content_offset: Vector2i = _support_panel.position - _support_panel.get_position_with_decorations()
+	var content_room: Vector2i = available - Vector2i(32, 32) - decorations
+	_support_panel.size = Vector2i(mini(680, maxi(1, content_room.x)), mini(500, maxi(1, content_room.y)))
+	var origin: Vector2i = Vector2i.ZERO if _support_panel.is_embedded() else parent_window.position
+	_support_panel.position = origin + Vector2i((Vector2(available - _support_panel.get_size_with_decorations()) * 0.5).floor()) + content_offset
+
+
+func _read_glossary(path: String = "res://docs/GLOSSARY.md") -> String:
+	var unavailable: String = "Project glossary is unavailable in this build."
+	if not FileAccess.file_exists(path):
+		return unavailable
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return unavailable
+	var content: String = file.get_as_text()
+	if content.strip_edges().is_empty():
+		return unavailable
+	return content
