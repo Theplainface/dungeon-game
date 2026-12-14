@@ -259,3 +259,21 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Josh accepted D01 (D-046–D-053). He confirmed: "save and quit" keeps everything wherever you quit; a 0-durability item stays equipped with its bonus disabled until repaired after the demo. Abandon follows the death rule. The 50% death penalty is tuned in D05.
 - D04: Moonlit Pixel accepted; Josh called a2-menu "perfect" and asked to revisit the tower's scale after the demo (it should read larger). Recorded in PR #4.
 - Next decision ID: D-056 (D-054 unused; D-055 is the D04 style decision).
+
+## D04 style gate opened (2026-12-14, 00:45 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Branch `d04/style-gate` adds docs/demo-plan/D04-STYLE-GATE.md and six AI-generated concept stills in docs/demo-plan/media/d04/ (`.gdignore`d, so they are not imported).
+- Three directions: A Moonlit Pixel (2D pixel sprites), B Ink and Moonlight (painted 2D with ink lines), C Lantern Low-Poly 3D (stylized real-time 3D). Each has a combat benchmark and a black-background menu trial.
+- Waiting on Josh: pick A, B or C. No full asset set and no in-engine benchmark until then. The stills are not game-ready and need a D12 rights review.
+- No scripts/ or scenes/ changes. Next decision ID: D-046 (to record the style pick).
+
+## D04 style chosen: Moonlit Pixel (2026-12-14, 00:50 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- D-055: Josh picked Direction A, "Moonlit Pixel", with refinements: b-menu's tower composition drawn in A's pixel texture with darker stone, and green, purple and orange luminescent particles. a2-menu.jpg is the current menu target. B and C are retired. This ID skips ahead because D01 uses D-052+.
+- Josh's mood references stay in his Drive. The public repo describes them in words only.
+- Next D04 step: an in-engine pixel benchmark (one room, Gravewarden idle, one enemy, card frame, particle menu) at the 640×360 integer-scaled base, measured against Q13. AI stills need a hand-cleanup/palette-quantization pass first.
+- No scripts/ or scenes/ changes. Next free decision ID after this branch: D-056 (once D01's IDs are confirmed).
