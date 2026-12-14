@@ -1,8 +1,8 @@
 # D04 style gate: Moonlit Pixel chosen
 
-Prepared 2026-12-14 on branch `d04/style-gate`. This is the first D04 batch only. Josh picks one style here; no full asset set is made until then.
+Prepared 2026-12-14 on branch `d04/style-gate`. This was the first D04 batch: Josh picked one style (see Decision) before any full asset set is made.
 
-These are **concept stills, not game-ready assets**. A still cannot be animated, sliced or dropped into Godot as-is. After you pick, D04 rebuilds the chosen look as real sprites/models, an in-engine benchmark scene, and an export pipeline (roadmap D04 exit evidence).
+These are **concept stills, not game-ready assets**. A still cannot be animated, sliced or dropped into Godot as-is. Next, D04 rebuilds the chosen look as real sprites/models, an in-engine benchmark scene, and an export pipeline (roadmap D04 exit evidence).
 
 ## Decision (D-055, 2026-12-14)
 
