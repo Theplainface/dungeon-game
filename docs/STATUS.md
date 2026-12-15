@@ -323,3 +323,36 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Josh ran the D03 manual check on branch d03/inventory: all functions work. D-063–D-071 are decided; the seven open-question defaults stand unless he overrides them.
 - D04 (PR #8): Q13 passes for combat on Josh's rig (2560×1440 monitor, 100% scale). Blur traced to Windows fullscreen 1-px gap and an unfittable 1440p window; fixed with exclusive fullscreen. Crisp art variant awaiting Josh's comparison; menu-view FPS still to collect.
 - Next decision ID: D-072. Next milestones: D05 (Tower loop) and D06 (Crypt gauntlet) once D04 representative assets settle.
+## D04 benchmark fixes (2026-12-14, 01:35 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh's first run of the PR #7 benchmark: 1510 FPS average at 1152×648 ×1 (embedded in the editor's Game tab, D3D12 Forward+, RTX 4070). The 141 ms worst was the startup hitch. F11 failed because embedded games can only be windowed.
+- Branch `d04/benchmark-fixes`: the benchmark now detects embedding (`Engine.is_embedded_in_editor()`) and shows how to untick "Embed Game on Next Play" instead of trying fullscreen. It adds a 2 s warm-up, a Backspace reset, a 1% low, keys 1–4 for the 720p/1080p/1440p/4K window presets, and P to print and copy a one-line result.
+- D04-BENCHMARK.md manual check rewritten: branch-switch steps, turning embedding off, the preset matrix, then back to main.
+- Test md04_pixel_benchmark_test.gd: 116 checks, 0 failures. The full suite passes locally on Godot 4.7.2. No project settings, main scene, menu, combat or state changes. No new decision IDs.
+- Waiting on Josh: the Q13 result lines from his rig.
+
+## D04 benchmark: Q13 combat pass and blur fixes (2026-12-14, 02:20 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Q13 passes for combat on Josh's rig (RTX 4070, windowed, original art):
+  - 720p ×2: 2791 avg / 902 1% low / 1.39 ms worst
+  - 1080p ×3: 784 / 159 / 13.4 ms (worth one re-run)
+  - 1440p ×4: 3050 / 928 / 1.55 ms
+  - Menu-view numbers are still to collect.
+- Blur: the new verify_d04_pixels.gd proves that the Godot path is a pixel-exact nearest upscale at every preset and at odd letterbox offsets.
+  - Display cause: on Josh's 2560×1440 monitor (100% scale), a 2560×1440 window can't fit with its title bar, and Windows' plain Fullscreen is 1 px short. Both drop the scene to ×3. Preset 3 now uses exclusive fullscreen there, and F11 does too.
+  - The readout shows the real client size, "(asked …)", DPI, scale % and 1:1.
+- Art cause: the AI-derived tones look anti-aliased. The new crisp variant (tools/d04/pixelize.py --crisp → assets/d04/crisp/) uses 20 colours, removes noise, adds a 1 px selective outline on the sprites and stamps the card title on a flat plate. Press C in the benchmark to compare.
+- md04 test: 237 checks, 0 failures. No project settings, main scene, menu, combat or state changes. No new decision IDs.
+- Waiting on Josh: menu-view numbers, a 1440p exclusive fullscreen re-check, original vs crisp preference, and his monitor resolution and Windows scale % confirmed in the readout.
+
+## D04 benchmark accepted (2026-12-14, 20:30 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh re-tested PR #8 at 2560×1440 exclusive fullscreen ×4: avg 3178 fps, 1% low 868, worst 4.03 ms, 1:1 yes. Blur fixed. He prefers the original art over the crisp variant (D-072).
+- D04 benchmark gate is passed for the representative slice; production asset cleanup and attack/hurt/guard frames continue alongside D05–D07. Menu-view FPS still uncollected (low risk).
+- Next decision ID: D-073. Next: D05 (10-floor Tower loop) and D06 (10-floor Crypt gauntlet).
