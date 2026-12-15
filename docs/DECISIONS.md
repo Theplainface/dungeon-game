@@ -147,3 +147,16 @@ Josh accepted D03 on 2026-12-14 after a passing manual check (all 12 steps). Det
 ## D04 benchmark acceptance (2026-12-14)
 
 - D-072 (Josh, 2026-12-14): The original quantized Moonlit Pixel art set is kept as the benchmark look; the crisp variant (`pixelize.py --crisp`) is retained only as a pipeline option, not the default. Q13 passes for combat on Josh's rig: 2560×1440 exclusive fullscreen ×4, avg 3178 fps, 1% low 868 fps, worst 4.03 ms, exact 1:1. F11 and the monitor-sized preset use exclusive fullscreen, because Windows' plain fullscreen leaves a 1-px gap that breaks integer scaling.
+
+## D06 ten-floor Crypt gauntlet (proposed, 2026-12-14)
+
+Details: docs/demo-plan/D06-CRYPT-GAUNTLET.md. All except D-091 are proposed until Josh accepts D06.
+
+- D-090: The gauntlet is new code alongside the M9 debug route. `CryptRouteSession`, `CryptRouteRules` and `crypt_route_debug.tscn` are unchanged and the main menu still opens the old route. The menu switch is left to the menu owner (default: D07).
+- D-091 (Josh, 2026-12-14): The demo shop is not functional. It is a visible, closed shop room ("Coming later") with no stock, no transactions and no items granted; only a narrow placeholder hook (`shop` room kind, `SHOP_ID`) remains for post-demo. This amends D00 Q09's "1 shop with 5 stock variants".
+- D-092: Crypt deck = Gravewarden character deck (6 cards × 2) plus one copy of each carried-in profile card. Carried-in relics are recorded but have no effect yet. Fights use the D03 loadout over the run's own (initially empty) inventory and strip, in D02 Crypt mode (no Flee).
+- D-093: Hidden information: forks show one truthful but ambiguous omen per mouth (each omen fits two or more kinds); exits inside a floor show the next room's kind only; a mystery's content and its risky outcome stay hidden until chosen and are seeded per room (no reroll on reload); the boss is always shown. The Bell Rope mystery can reveal one fork.
+- D-094: Bounded floors: 3 lanes × 3 rooms (floors 1–4) or × 4 (floors 5–10), straight links plus at least 2 diagonals, ending in a three-mouth terminal fork (floors 1–9) or the boss (floor 10); floor 1 starts at a three-mouth gate. Per floor: 4–5 combats, 2 mysteries, events for the rest, a closed shop on floors 3/6/9. Passing a fork heals 30% (placeholder). Enemy numbers are placeholders.
+- D-095: `CryptRunState` is unchanged. `route` is the full decision log (mouths, exits, room choices) and is replayed over seeded floors on resume; a route that does not replay to `room_id` is rejected like a corrupt save. Autosave on every room entry; Save and quit writes the room-entry snapshot, so resume restarts the current room (fights included) at entry.
+- D-096: Events never kill (HP stays at 1 or more). Defeat, abandon and the boss victory end the run; nothing persists and the profile is never written.
+- D-097: Debug shortcuts (jump to floor, jump to boss, auto room/floor, reveal map) start a fresh debug run with full HP and an empty strip and save to `user://saves_d06_debug`, never the real saves.
