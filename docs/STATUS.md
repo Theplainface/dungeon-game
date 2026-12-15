@@ -356,3 +356,16 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Josh re-tested PR #8 at 2560×1440 exclusive fullscreen ×4: avg 3178 fps, 1% low 868, worst 4.03 ms, 1:1 yes. Blur fixed. He prefers the original art over the crisp variant (D-072).
 - D04 benchmark gate is passed for the representative slice; production asset cleanup and attack/hurt/guard frames continue alongside D05–D07. Menu-view FPS still uncollected (low risk).
 - Next decision ID: D-073. Next: D05 (10-floor Tower loop) and D06 (10-floor Crypt gauntlet).
+
+## D06 Crypt gauntlet (2026-12-14, 21:30 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Branch `d06/crypt-gauntlet` (from main 56a0097): ten-floor multi-path Crypt gauntlet logic with a functional debug scene (`scenes/debug/crypt_gauntlet_debug.tscn`). Details in docs/demo-plan/D06-CRYPT-GAUNTLET.md.
+- Content matrix: 4 enemy types, 1 boss, 5 events, 5 mysteries and 1 closed shop. All are placeholders.
+- Josh directed that the shop stays closed ("Coming later", no stock): D-091, which amends D00 Q09.
+- Seed set (12 seeds × 5 route policies): 47/60 auto-play wins. Every seed is completable from an empty start and every seed gives 5 distinct routes. Reloading at every room entry gives the same run.
+- md06_crypt_gauntlet_test.gd: 426 checks, 0 failures. Full suite green on Godot 4.7.2.
+- Shared files changed: none in scripts/combat, scripts/state or scripts/inventory. The docs change is additive only (one line added to D00 Q09). Menu, main scene, project settings and spire are untouched. The old M9 Crypt debug route is unchanged.
+- Decisions D-090–D-097 are proposed (D-091 is Josh's). Next free ID after D05's range: D-098.
+- Waiting on Josh: the D06 manual check and the 7 open questions (run length first).
