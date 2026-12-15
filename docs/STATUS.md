@@ -348,3 +348,11 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Art cause: the AI-derived tones look anti-aliased. The new crisp variant (tools/d04/pixelize.py --crisp → assets/d04/crisp/) uses 20 colours, removes noise, adds a 1 px selective outline on the sprites and stamps the card title on a flat plate. Press C in the benchmark to compare.
 - md04 test: 237 checks, 0 failures. No project settings, main scene, menu, combat or state changes. No new decision IDs.
 - Waiting on Josh: menu-view numbers, a 1440p exclusive fullscreen re-check, original vs crisp preference, and his monitor resolution and Windows scale % confirmed in the readout.
+
+## D04 benchmark accepted (2026-12-14, 20:30 local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Josh re-tested PR #8 at 2560×1440 exclusive fullscreen ×4: avg 3178 fps, 1% low 868, worst 4.03 ms, 1:1 yes. Blur fixed. He prefers the original art over the crisp variant (D-072).
+- D04 benchmark gate is passed for the representative slice; production asset cleanup and attack/hurt/guard frames continue alongside D05–D07. Menu-view FPS still uncollected (low risk).
+- Next decision ID: D-073. Next: D05 (10-floor Tower loop) and D06 (10-floor Crypt gauntlet).

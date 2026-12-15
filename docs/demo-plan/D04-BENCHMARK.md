@@ -25,6 +25,8 @@ These screenshots were rendered by the scene itself (software OpenGL in a cloud 
 
 ## Q13 result and blur investigation (2026-12-14)
 
+**Re-test after the fix (2026-12-14):** `D04 bench | view combat | art original | 2560x1440 exclusive fullscreen | scale x4 | vsync off | avg 3178 fps | 1% low 868 fps | worst 4.03 ms | 30 s, 94950 frames | screen 2560x1440, 96 dpi (~100%), 1:1 yes`. The 1440p path is now exact 1:1 at ×4. Josh prefers the **original** art over the crisp variant (D-072); the crisp pipeline stays available as an option only. Menu-view numbers are still to collect, but the menu has fewer sprites than combat and is not expected to be the bottleneck.
+
 **Q13 passes for the combat view** on Josh's rig: RTX 4070, Windows, D3D12 Forward+, windowed, original art, PR #8 build.
 
 | Preset | Scale | Avg FPS | 1% low | Worst |

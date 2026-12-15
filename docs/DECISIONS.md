@@ -144,3 +144,6 @@ Josh accepted D03 on 2026-12-14 after a passing manual check (all 12 steps). Det
 - D-070: Edits return a named reason and change nothing when rejected. In the demo, dropping an item outside the grid snaps it back, and there is no discard.
 - D-071: Flee is a chance, not a guarantee (Josh). Numbers (default, accepted with D03): 50% + 3% per Agility above 5, clamped to 10–90%, rolled with an RNG seeded from the fight seed. A failure uses the turn (enemies act) and logs "Flee failed (NN%)". Success is unchanged from D-059. It stays Tower-only and is never allowed against bosses. The wheel shows the chance.
 
+## D04 benchmark acceptance (2026-12-14)
+
+- D-072 (Josh, 2026-12-14): The original quantized Moonlit Pixel art set is kept as the benchmark look; the crisp variant (`pixelize.py --crisp`) is retained only as a pipeline option, not the default. Q13 passes for combat on Josh's rig: 2560×1440 exclusive fullscreen ×4, avg 3178 fps, 1% low 868 fps, worst 4.03 ms, exact 1:1. F11 and the monitor-sized preset use exclusive fullscreen, because Windows' plain fullscreen leaves a 1-px gap that breaks integer scaling.
