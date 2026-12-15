@@ -150,6 +150,7 @@ Fallback choice:
 - Each mode has one save adapter that keeps the existing M9 method names: `can_save_run()`, `export_run_state()`, `validate_run_state()`, `restore_run_state()`. D08 adds a Tower adapter (tower and recovery records) and a Crypt adapter (crypt_run record). Adventure has none.
 - Autosaves are triggered only by the adapter at the defined points: room entry, after a combat turn resolves, or a Crypt room entry. They run only once the state is settled (no movement or animation mid-flight). Pausing or opening Settings never triggers one and never writes run files.
 - Combat state in a snapshot is an opaque object owned by the D02 combat session, with its own export, validate and restore functions.
+- D05 (D-080, proposed): a snapshot also has `floor`, which is null or the floor runtime object (step count, lever, used events, opened secrets, looted chests, insect positions and states). It is owned by the Tower run (`TowerRun.runtime_to_dict` / `validate_floor_runtime`). Combat in a Tower snapshot is the D05 fight journal: seed, inputs and log hash, replayed on resume.
 - Grants go through the profile, saved right away (`save_profile`), so a card picked up just before a crash is kept.
 
 ## Reserved hooks (not implemented)

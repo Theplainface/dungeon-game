@@ -4,15 +4,17 @@ extends RefCounted
 ## "Resume interrupted run" after an unclean exit; it is not a normal save slot.
 ## "combat" is null outside combat, otherwise an opaque JSON object owned by the
 ## D02 combat session (its own export/validate/restore contract).
+## "floor" (added by D05, D-080) is null at the home base, otherwise an opaque JSON object
+## owned by the D05 Tower loop: insect positions/states, lever, used events, opened secrets.
 
 const Envelope = preload("res://scripts/state/state_envelope.gd")
 const Tower = preload("res://scripts/state/tower_state.gd")
 const TRIGGERS: PackedStringArray = ["room_entry", "combat_turn"]
-const KEYS: Array = ["session_id", "sequence", "trigger", "tower", "combat"]
+const KEYS: Array = ["session_id", "sequence", "trigger", "tower", "combat", "floor"]
 
 
-static func make(session_id: String, sequence: int, trigger: String, tower: RefCounted, combat: Variant = null) -> Dictionary:
-	return {"session_id": session_id, "sequence": sequence, "trigger": trigger, "tower": tower.to_dict(), "combat": combat}
+static func make(session_id: String, sequence: int, trigger: String, tower: RefCounted, combat: Variant = null, floor_state: Variant = null) -> Dictionary:
+	return {"session_id": session_id, "sequence": sequence, "trigger": trigger, "tower": tower.to_dict(), "combat": combat, "floor": floor_state}
 
 
 static func validate(value: Variant) -> PackedStringArray:
@@ -30,5 +32,7 @@ static func validate(value: Variant) -> PackedStringArray:
 		errors.append("Combat-turn snapshot needs combat state.")
 	if value["combat"] != null and not (value["combat"] is Dictionary):
 		errors.append("Combat state must be null or an object.")
+	if value["floor"] != null and not (value["floor"] is Dictionary):
+		errors.append("Floor state must be null or an object.")
 	errors.append_array(Tower.validate(value["tower"]))
 	return errors

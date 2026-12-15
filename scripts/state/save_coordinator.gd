@@ -40,8 +40,12 @@ func _init(save_root: String = DEFAULT_ROOT) -> void:
 
 ## New Tower run. Writing tower.json immediately makes any older recovery stale
 ## (new seed and commit). Profile is untouched.
-func start_new_tower(seed_text: String, max_hp: int = 60) -> RefCounted:
+## prepare (optional, D05) runs on the new state before it is written, e.g. to add the
+## D03 starter kit so the first tower.json already holds it.
+func start_new_tower(seed_text: String, max_hp: int = 60, prepare: Callable = Callable()) -> RefCounted:
 	var state: RefCounted = Tower.new_run(seed_text, max_hp)
+	if prepare.is_valid():
+		prepare.call(state)
 	state.commit = _highest_commit() + 1
 	checkpoint_store.preserve_invalid_primary()
 	# Home base is the floor-0 checkpoint of the new run.
@@ -51,8 +55,9 @@ func start_new_tower(seed_text: String, max_hp: int = 60) -> RefCounted:
 
 
 ## Q03a autosave: call on every room entry and after every combat turn.
-func autosave_tower(session_id: String, sequence: int, trigger: String, state: RefCounted, combat: Variant = null) -> Dictionary:
-	return recovery_store.write(Recovery.make(session_id, sequence, trigger, state, combat))
+## floor_state is the D05 floor runtime (null at the home base).
+func autosave_tower(session_id: String, sequence: int, trigger: String, state: RefCounted, combat: Variant = null, floor_state: Variant = null) -> Dictionary:
+	return recovery_store.write(Recovery.make(session_id, sequence, trigger, state, combat, floor_state))
 
 
 ## Post-boss teleporter: write the checkpoint backup, then tower.json.
@@ -86,7 +91,7 @@ func tower_launch_choice() -> Dictionary:
 			var snapshot: Dictionary = recovery["envelope"]["payload"]
 			var interrupted: RefCounted = Tower.from_dict(snapshot["tower"])
 			if committed.matches_commit(interrupted):
-				return {"action": "resume_interrupted", "state": interrupted, "combat": snapshot["combat"], "session_id": snapshot["session_id"], "detail": ""}
+				return {"action": "resume_interrupted", "state": interrupted, "combat": snapshot["combat"], "floor": snapshot["floor"], "session_id": snapshot["session_id"], "detail": ""}
 		elif recovery["code"] == "recovery_needed":
 			var previous: RefCounted = null
 			if not recovery["fallback"].is_empty():
@@ -97,7 +102,7 @@ func tower_launch_choice() -> Dictionary:
 				# Crash between backup rotation and install: .bak is the latest exact snapshot.
 				if previous != null:
 					var fallback_snapshot: Dictionary = recovery["fallback"]["payload"]
-					return {"action": "resume_interrupted", "state": previous, "combat": fallback_snapshot["combat"], "session_id": fallback_snapshot["session_id"], "detail": ""}
+					return {"action": "resume_interrupted", "state": previous, "combat": fallback_snapshot["combat"], "floor": fallback_snapshot["floor"], "session_id": fallback_snapshot["session_id"], "detail": ""}
 				return {"action": "continue", "state": committed, "combat": null, "detail": ""}
 			# Interruption snapshot is damaged (Q21): offer the previous autosave if it
 			# still belongs to this commit, else the committed tower.json.

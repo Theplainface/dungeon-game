@@ -356,3 +356,14 @@ This entry is appended; earlier snapshots are retained as working memory and mus
 - Josh re-tested PR #8 at 2560×1440 exclusive fullscreen ×4: avg 3178 fps, 1% low 868, worst 4.03 ms, 1:1 yes. Blur fixed. He prefers the original art over the crisp variant (D-072).
 - D04 benchmark gate is passed for the representative slice; production asset cleanup and attack/hurt/guard frames continue alongside D05–D07. Menu-view FPS still uncollected (low risk).
 - Next decision ID: D-073. Next: D05 (10-floor Tower loop) and D06 (10-floor Crypt gauntlet).
+
+## D05 Turris Deorum loop proposed (2026-12-14, late local)
+
+This entry is appended; earlier snapshots are retained as working memory and must not be trimmed.
+
+- Branch `d05/tower-loop` (one PR; the work fit without splitting). It adds the home base and 10 seeded floors with progressive reveal, lever/stairs, 2 hazards, 3 events and 1 secret, 3 insects plus the Brood Matron boss, the portal → checkpoint 10, and D01 autosave/resume wiring. Placeholder top-down preview: scenes/tower/tower_loop.tscn.
+- Evidence: md05 has 1,134 checks and 0 failures. Seeds 1001–1020 give 200/200 valid floors, and the bot finishes 20/20 from the starter kit with no pickups (lowest HP 6). Crash restore is exact mid-fight and at room entry. Quit/death/abandon rules hold.
+- D01 change: recovery snapshots gain `floor` (D-080). md01 is still 148/0.
+- Found: Godot's StringName sort order is pointer-based, so the D02 deck order could differ between launches. The Tower run now sorts cards by text id (D-079).
+- Proposed decisions: D-073–D-083. Next free D05 ID: D-084 (D06 uses D-090+).
+- Waiting on Josh: manual check of PR `d05/tower-loop` and the open questions in the PR body.
